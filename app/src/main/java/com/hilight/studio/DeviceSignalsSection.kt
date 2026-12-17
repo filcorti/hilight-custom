@@ -75,7 +75,7 @@ fun DeviceSignalsSection(store: Store) {
                 stringResource(R.string.setup_call_effect_mode),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            SegmentedSelector(
+            ChipSelector(
                 options = listOf(Pattern.BLINK, Pattern.CHASE, Pattern.RAINBOW, Pattern.METER, Pattern.FIRE),
                 selected = settings.callPattern,
                 label = { stringResource(it.shortLabelRes) },

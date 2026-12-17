@@ -30,8 +30,8 @@ android {
         // supported hardware prevents installation on devices the renderer cannot support.
         minSdk = 37
         targetSdk = 37
-        versionCode = 42
-        versionName = "1.1.2"
+        versionCode = 43
+        versionName = "1.1.3"
         ndk {
             abiFilters.addAll(listOf("arm64-v8a"))
         }

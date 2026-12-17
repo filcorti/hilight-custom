@@ -642,7 +642,7 @@ private fun RuleEditorDialog(
                 TextButton(onClick = { pickingPreset = true }, modifier = Modifier.fillMaxWidth()) {
                     ButtonLabel(stringResource(R.string.rules_use_saved_look))
                 }
-                SegmentedSelector(
+                ChipSelector(
                     options = listOf(Pattern.BLINK, Pattern.CHASE, Pattern.RAINBOW, Pattern.METER, Pattern.FIRE, Pattern.SOLID),
                     selected = r.pattern,
                     label = { stringResource(it.shortLabelRes) },
