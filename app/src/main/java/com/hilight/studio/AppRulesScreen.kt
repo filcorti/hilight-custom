@@ -4,28 +4,26 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -45,7 +43,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -81,7 +78,10 @@ private data class RuleEditorState(val rule: AppRule, val isNew: Boolean)
 
 /** "Show X for app Y" rules, plus the per-chat rules nested under the app they belong to. */
 @Composable
-fun AppRulesScreen(store: Store) {
+fun AppRulesScreen(
+    store: Store,
+    listState: LazyListState = rememberLazyListState(),
+) {
     val ctx = LocalContext.current
     val launchPreview = rememberPreviewLauncher(store)
     val rules by store.rules.collectAsStateWithLifecycle()
@@ -115,17 +115,6 @@ fun AppRulesScreen(store: Store) {
         }
     }
 
-    PixelCard(tone = 2) {
-        SectionTitle(stringResource(R.string.rules_section_title))
-        Caption(stringResource(R.string.rules_intro_apps))
-        Caption(stringResource(R.string.rules_intro_messaging))
-        Button(onClick = { picking = true }, modifier = Modifier.fillMaxWidth()) {
-            Icon(Icons.Rounded.Add, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            ButtonLabel(stringResource(R.string.rules_add))
-        }
-    }
-
     val ordered = remember(rules) {
         rules.groupBy { it.pkg }.values.flatMap { group ->
             group.sortedWith(
@@ -134,19 +123,27 @@ fun AppRulesScreen(store: Store) {
         }
     }
 
-    ordered.forEachIndexed { index, rule ->
-        key(rule.id) {
-            val visibleState = remember { androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true } }
-            val enterAnim = remember(index) {
-                fadeIn(tween(220, delayMillis = index * 40)) +
-                        slideInVertically(spring(dampingRatio = Spring.DampingRatioLowBouncy)) { it / 6 } +
-                        scaleIn(tween(240), initialScale = 0.97f)
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = 44.dp),
+    ) {
+        item(key = "rules_header") {
+            PixelCard(tone = 2) {
+                SectionTitle(stringResource(R.string.rules_section_title))
+                Caption(stringResource(R.string.rules_intro_apps))
+                Caption(stringResource(R.string.rules_intro_messaging))
+                Button(onClick = { picking = true }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Rounded.Add, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    ButtonLabel(stringResource(R.string.rules_add))
+                }
             }
+        }
+
+        items(ordered, key = { it.id }) { rule ->
             val cachedChat = remember(rule, conversations) { knownConversation(rule, conversations) }
-            AnimatedVisibility(
-                visibleState = visibleState,
-                enter = enterAnim,
-            ) {
+            Box(Modifier.animateItem()) {
                 RuleCard(
                     rule = rule,
                     chat = cachedChat,
@@ -322,12 +319,20 @@ private fun RuleCard(
                             }
                         }
                     } else {
-                        Text(
-                            ruleLabel(rule),
-                            style = MaterialTheme.typography.titleMedium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(
+                                ruleLabel(rule),
+                                style = MaterialTheme.typography.titleMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            rule.effectiveKeyword?.let { kw ->
+                                ConversationBadge(kw)
+                            }
+                        }
                     }
 
                     // Sottotitolo sintetico su riga singola con indicatori essenziali
@@ -340,7 +345,12 @@ private fun RuleCard(
                             else stringResource(rule.pattern.labelRes)
                         )
                         if (rule.trigger == Trigger.NOTIFICATION && rule.eventTarget != EventTarget.ALL) {
-                            Caption("• " + if (rule.eventTarget == EventTarget.CALLS_ONLY) "Chiamate" else "Messaggi")
+                            Caption(
+                                "• " + stringResource(
+                                    if (rule.eventTarget == EventTarget.CALLS_ONLY) R.string.rules_event_calls
+                                    else R.string.rules_event_messages
+                                )
+                            )
                         }
                         if (rule.knockEnabled) {
                             Caption("• Knock")
@@ -684,8 +694,10 @@ private fun RuleEditorDialog(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     ButtonLabel(
-                        if (showAdvanced) "Nascondi opzioni avanzate ▲"
-                        else "Opzioni avanzate (Filtri, Knock, Schermo) ▼"
+                        stringResource(
+                            if (showAdvanced) R.string.rules_advanced_hide
+                            else R.string.rules_advanced_show
+                        )
                     )
                 }
 
@@ -700,43 +712,41 @@ private fun RuleEditorDialog(
                                 options = listOf(EventTarget.ALL, EventTarget.MESSAGES_ONLY, EventTarget.CALLS_ONLY),
                                 selected = r.eventTarget,
                                 label = { target ->
-                                    when (target) {
-                                        EventTarget.ALL -> "Tutti"
-                                        EventTarget.MESSAGES_ONLY -> "Messaggi"
-                                        EventTarget.CALLS_ONLY -> "Chiamate"
-                                    }
+                                    stringResource(
+                                        when (target) {
+                                            EventTarget.ALL -> R.string.rules_event_all
+                                            EventTarget.MESSAGES_ONLY -> R.string.rules_event_messages
+                                            EventTarget.CALLS_ONLY -> R.string.rules_event_calls
+                                        }
+                                    )
                                 },
                                 onSelect = { r = r.copy(eventTarget = it) },
                             )
-                            Caption("Filtra tra notifiche di chat, chiamate in arrivo o entrambe.")
+                            Caption(stringResource(R.string.rules_event_hint))
 
                             ToggleRow(
-                                "Doppia bussata (messaggi a raffica)",
+                                stringResource(R.string.rules_knock_title),
                                 r.knockEnabled,
                             ) {
                                 r = r.copy(knockEnabled = it)
                             }
-                            Caption("Aumenta ritmo ed effetto se arrivano più messaggi consecutivi entro 15 secondi.")
+                            Caption(stringResource(R.string.rules_knock_hint))
 
                             OutlinedTextField(
-                                value = r.keyword,
-                                onValueChange = { r = r.copy(keyword = it) },
+                                value = r.effectiveKeyword ?: "",
+                                onValueChange = {
+                                    r = r.copy(
+                                        keyword = "",
+                                        keywordFilter = it.ifBlank { null },
+                                    )
+                                },
                                 label = { Text(stringResource(R.string.rules_keyword_label)) },
+                                placeholder = { Text(stringResource(R.string.rules_keyword_placeholder)) },
                                 singleLine = true,
                                 shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.fillMaxWidth(),
                             )
-
-                            OutlinedTextField(
-                                value = r.keywordFilter ?: "",
-                                onValueChange = { r = r.copy(keywordFilter = it.ifBlank { null }) },
-                                label = { Text("Filtro Parola Chiave (es. Urgente)") },
-                                placeholder = { Text("es. Bonifico, Codice, Mamma...") },
-                                singleLine = true,
-                                shape = MaterialTheme.shapes.medium,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            Caption("Fai scattare la regola solo se il testo o titolo contiene questa parola.")
+                            Caption(stringResource(R.string.rules_keyword_hint))
 
                             ToggleRow(stringResource(R.string.rules_ignore_silent), r.ignoreSilent) {
                                 r = r.copy(ignoreSilent = it)

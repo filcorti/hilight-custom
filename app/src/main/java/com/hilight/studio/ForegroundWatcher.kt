@@ -6,12 +6,15 @@ import android.app.NotificationManager
 import android.app.AppOpsManager
 import android.app.Service
 import android.app.usage.UsageStatsManager
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 import android.os.Process
 import android.os.SystemClock
 import android.util.Log
@@ -48,10 +51,30 @@ class ForegroundWatcher : Service() {
      * re-applying an override with no watcher left alive to ever clear it.
      */
     @Volatile private var stopped = false
+    @Volatile private var screenInteractive = true
+
+    private val screenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            when (intent?.action) {
+                Intent.ACTION_SCREEN_OFF -> {
+                    screenInteractive = false
+                    handler.removeCallbacks(tick)
+                }
+                Intent.ACTION_SCREEN_ON -> {
+                    screenInteractive = true
+                    if (plan.trackForegroundApps && !stopped) {
+                        forceRefresh = true
+                        handler.removeCallbacks(tick)
+                        handler.post(tick)
+                    }
+                }
+            }
+        }
+    }
 
     private val tick = object : Runnable {
         override fun run() {
-            if (!plan.trackForegroundApps) return
+            if (!plan.trackForegroundApps || !screenInteractive) return
             val pkg = currentForegroundPackage()
             if (forceRefresh || pkg != lastPkg) {
                 forceRefresh = false
@@ -65,12 +88,13 @@ class ForegroundWatcher : Service() {
                     }
                 }
             }
-            if (plan.trackForegroundApps) handler.postDelayed(this, POLL_MS)
+            if (plan.trackForegroundApps && screenInteractive) handler.postDelayed(this, POLL_MS)
         }
     }
 
     override fun onCreate() {
         super.onCreate()
+        screenInteractive = getSystemService(PowerManager::class.java)?.isInteractive ?: true
         thread = HandlerThread("fg-watch").also { it.start() }
         handler = Handler(thread.looper)
         faceDownTracker = FaceDownSensorTracker(this, handler) { state, sampleElapsedMs ->
@@ -80,11 +104,17 @@ class ForegroundWatcher : Service() {
                 if (!stopped) store.updateFaceDownSensorState(state, sampleElapsedMs)
             }
         }
+        val screenFilter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
+        }
+        registerReceiver(screenReceiver, screenFilter, RECEIVER_NOT_EXPORTED)
         startForeground(NOTIFICATION_ID, notification(plan))
     }
 
     override fun onDestroy() {
         stopped = true
+        runCatching { unregisterReceiver(screenReceiver) }
         // The listener is registered on this looper, so unregister it before asking the thread to quit.
         faceDownTracker.stop()
         handler.removeCallbacksAndMessages(null)
@@ -115,7 +145,7 @@ class ForegroundWatcher : Service() {
         forceRefresh = true
         handler.removeCallbacks(tick)
         if (next.trackForegroundApps) {
-            handler.post(tick)
+            if (screenInteractive) handler.post(tick)
         } else if (prior.trackForegroundApps) {
             foreground.clear()
             lastPkg = null

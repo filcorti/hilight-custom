@@ -341,6 +341,26 @@ class Store private constructor(private val app: Context) {
         MutableStateFlow(prefs.getInt("ambientTimeoutMs", Limits.AMBIENT_DEFAULT_MS))
     val ambientTimeoutMs: StateFlow<Int> = _ambientTimeoutMs.asStateFlow()
 
+    init {
+        // Migrate legacy duplicate "Silenzioso programmato" prefs into unified Quiet Hours.
+        if (prefs.getBoolean("scheduledQuietEnabled", false)) {
+            val legacyStart = prefs.getInt("scheduledQuietStartHour", 23) * 60 +
+                prefs.getInt("scheduledQuietStartMinute", 0)
+            val legacyEnd = prefs.getInt("scheduledQuietEndHour", 7) * 60 +
+                prefs.getInt("scheduledQuietEndMinute", 0)
+            if (!prefs.getBoolean("quietEnabled", false)) {
+                prefs.edit()
+                    .putBoolean("quietEnabled", true)
+                    .putInt("quietStart", legacyStart.coerceIn(0, 1439))
+                    .putInt("quietEnd", legacyEnd.coerceIn(0, 1439))
+                    .putBoolean("scheduledQuietEnabled", false)
+                    .apply()
+            } else {
+                prefs.edit().putBoolean("scheduledQuietEnabled", false).apply()
+            }
+        }
+    }
+
     private val _quietEnabled = MutableStateFlow(prefs.getBoolean("quietEnabled", false))
     val quietEnabled: StateFlow<Boolean> = _quietEnabled.asStateFlow()
 
@@ -387,53 +407,6 @@ class Store private constructor(private val app: Context) {
     fun setBreatheReminderIntervalSec(v: Int) {
         _breatheReminderIntervalSec.value = v
         prefs.edit().putInt("breatheReminderIntervalSec", v).apply()
-    }
-
-    private val _scheduledQuietEnabled = MutableStateFlow(prefs.getBoolean("scheduledQuietEnabled", false))
-    val scheduledQuietEnabled: StateFlow<Boolean> = _scheduledQuietEnabled.asStateFlow()
-    fun setScheduledQuietEnabled(v: Boolean) {
-        _scheduledQuietEnabled.value = v
-        prefs.edit().putBoolean("scheduledQuietEnabled", v).apply()
-    }
-
-    private val _scheduledQuietStartHour = MutableStateFlow(prefs.getInt("scheduledQuietStartHour", 23))
-    val scheduledQuietStartHour: StateFlow<Int> = _scheduledQuietStartHour.asStateFlow()
-    fun setScheduledQuietStartHour(v: Int) {
-        _scheduledQuietStartHour.value = v
-        prefs.edit().putInt("scheduledQuietStartHour", v).apply()
-    }
-
-    private val _scheduledQuietStartMinute = MutableStateFlow(prefs.getInt("scheduledQuietStartMinute", 0))
-    val scheduledQuietStartMinute: StateFlow<Int> = _scheduledQuietStartMinute.asStateFlow()
-    fun setScheduledQuietStartMinute(v: Int) {
-        _scheduledQuietStartMinute.value = v
-        prefs.edit().putInt("scheduledQuietStartMinute", v).apply()
-    }
-
-    private val _scheduledQuietEndHour = MutableStateFlow(prefs.getInt("scheduledQuietEndHour", 7))
-    val scheduledQuietEndHour: StateFlow<Int> = _scheduledQuietEndHour.asStateFlow()
-    fun setScheduledQuietEndHour(v: Int) {
-        _scheduledQuietEndHour.value = v
-        prefs.edit().putInt("scheduledQuietEndHour", v).apply()
-    }
-
-    private val _scheduledQuietEndMinute = MutableStateFlow(prefs.getInt("scheduledQuietEndMinute", 0))
-    val scheduledQuietEndMinute: StateFlow<Int> = _scheduledQuietEndMinute.asStateFlow()
-    fun setScheduledQuietEndMinute(v: Int) {
-        _scheduledQuietEndMinute.value = v
-        prefs.edit().putInt("scheduledQuietEndMinute", v).apply()
-    }
-
-    fun isScheduledQuietActive(): Boolean {
-        if (!_scheduledQuietEnabled.value) return false
-        val now = java.time.LocalTime.now()
-        val start = java.time.LocalTime.of(_scheduledQuietStartHour.value, _scheduledQuietStartMinute.value)
-        val end = java.time.LocalTime.of(_scheduledQuietEndHour.value, _scheduledQuietEndMinute.value)
-        return if (start.isAfter(end)) {
-            now.isAfter(start) || now.isBefore(end) || now == start
-        } else {
-            (now.isAfter(start) || now == start) && now.isBefore(end)
-        }
     }
 
     private val _faceDownOnly = MutableStateFlow(prefs.getBoolean("faceDownOnly", false))
@@ -1576,7 +1549,11 @@ class Store private constructor(private val app: Context) {
 
     internal fun showDeviceSignal(owner: String, look: Ambient, durationMs: Int): Boolean {
         if (!_enabled.value || guardState().alertSuppression() != null) return false
-        if (owner != DeviceSignals.OWNER_DND && _respectDnd.value && deviceSignals.shouldSuppressForDnd) return false
+        if (owner != DeviceSignals.OWNER_DND &&
+            owner != DeviceSignals.OWNER_BATTERY_GAUGE &&
+            _respectDnd.value &&
+            deviceSignals.shouldSuppressForDnd
+        ) return false
         // Background indicators must not cut short a message or a deliberate preview.
         if (activeAlert != null && activeAlertOwner != owner) return false
         val duration = durationMs.coerceIn(250, Limits.RULE_MAX_MS)

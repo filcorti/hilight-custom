@@ -79,7 +79,7 @@ enum class Pattern(
     }
 }
 
-enum class Trigger { NOTIFICATION, FOREGROUND, SCHEDULED }
+enum class Trigger { NOTIFICATION, FOREGROUND }
 enum class EventTarget { ALL, MESSAGES_ONLY, CALLS_ONLY }
 enum class AlertSource(val key: String) {
     NOTIFICATION("notification"), PREVIEW("preview"), FOREGROUND("foreground")
@@ -215,9 +215,32 @@ data class AppRule(
 
     val isCatchAll: Boolean get() = pkg == ANY_APP
     val isConversationRule: Boolean
-        get() = !conversationKey.isNullOrBlank() || !conversationName.isNullOrBlank() || !contactFilter.isNullOrBlank() || !keywordFilter.isNullOrBlank() || !channelIdFilter.isNullOrBlank()
+        get() = !conversationKey.isNullOrBlank() || !conversationName.isNullOrBlank()
 
-    val id: String = "$pkg|${trigger.name}|${conversationKey ?: conversationName ?: ""}|${eventTarget.name}"
+    /** Effective keyword filter, unifying legacy [keyword] and [keywordFilter]. */
+    val effectiveKeyword: String?
+        get() = keywordFilter?.trim()?.takeIf { it.isNotEmpty() }
+            ?: keyword.trim().takeIf { it.isNotEmpty() }
+
+    val hasAdvancedFilters: Boolean
+        get() = effectiveKeyword != null || !contactFilter.isNullOrBlank() || !channelIdFilter.isNullOrBlank()
+
+    val id: String = buildString {
+        append(pkg)
+        append('|')
+        append(trigger.name)
+        append('|')
+        append(conversationKey ?: conversationName ?: "")
+        append('|')
+        append(eventTarget.name)
+        effectiveKeyword?.let { append("|kw=").append(it.lowercase(java.util.Locale.ROOT)) }
+        contactFilter?.trim()?.takeIf { it.isNotEmpty() }?.let {
+            append("|ct=").append(it.lowercase(java.util.Locale.ROOT))
+        }
+        channelIdFilter?.trim()?.takeIf { it.isNotEmpty() }?.let {
+            append("|ch=").append(it)
+        }
+    }
 
     fun toPrefsJson(): JSONObject = JSONObject().apply {
         put("pkg", pkg)
@@ -232,11 +255,11 @@ data class AppRule(
         put("brightness", brightness.toDouble())
         put("onlyWhenScreenOff", onlyWhenScreenOff)
         put("onlyWhenFaceDown", onlyWhenFaceDown)
-        put("keyword", keyword)
+        put("keyword", "")
         conversationKey?.let { put("conversationKey", it) }
         conversationName?.let { put("conversationName", it) }
         contactFilter?.let { put("contactFilter", it) }
-        keywordFilter?.let { put("keywordFilter", it) }
+        effectiveKeyword?.let { put("keywordFilter", it) }
         channelIdFilter?.let { put("channelIdFilter", it) }
         put("includeGroups", includeGroups)
         put("conversationIsGroup", conversationIsGroup)
@@ -250,38 +273,42 @@ data class AppRule(
     companion object {
         const val ANY_APP = "*"
 
-        fun fromJson(o: JSONObject) = AppRule(
-            pkg = o.getString("pkg"),
-            label = o.optString("label", o.getString("pkg")),
-            enabled = o.optBoolean("enabled", true),
-            trigger = runCatching { Trigger.valueOf(o.optString("trigger", "NOTIFICATION")) }
-                .getOrDefault(Trigger.NOTIFICATION),
-            pattern = Pattern.of(o.optString("pattern", "pulse")),
-            randomColor = o.optBoolean("randomColor", false),
-            color = o.optLong("color", CalibratedLedColors.EMERALD_GREEN.toLong()).toInt(),
-            durationMs = o.optInt("durationMs", 10_000),
-            speedMs = o.optInt("speedMs", 800),
-            brightness = o.optDouble("brightness", 1.0).toFloat(),
-            onlyWhenScreenOff = o.optBoolean("onlyWhenScreenOff", false),
-            onlyWhenFaceDown = o.optBoolean("onlyWhenFaceDown", false),
-            keyword = o.optString("keyword", ""),
-            conversationKey = o.optString("conversationKey", "").takeIf { it.isNotEmpty() },
-            conversationName = o.optString("conversationName", "").takeIf { it.isNotEmpty() },
-            contactFilter = o.optString("contactFilter", "").takeIf { it.isNotEmpty() },
-            keywordFilter = o.optString("keywordFilter", "").takeIf { it.isNotEmpty() },
-            channelIdFilter = o.optString("channelIdFilter", "").takeIf { it.isNotEmpty() },
-            includeGroups = o.optBoolean("includeGroups", false),
-            conversationIsGroup = o.optBoolean("conversationIsGroup", false),
-            look = o.optJSONObject("look")?.let(Ambient::fromJson),
-            ignoreSilent = o.optBoolean("ignoreSilent", false),
-            excludedPackages = o.optJSONArray("excludedPackages")?.let { a ->
-                (0 until a.length()).mapNotNull { a.optString(it).takeIf(String::isNotBlank) }.toSet()
-            } ?: emptySet(),
-            eventTarget = runCatching {
-                EventTarget.valueOf(o.optString("eventTarget", EventTarget.ALL.name))
-            }.getOrDefault(EventTarget.ALL),
-            knockEnabled = o.optBoolean("knockEnabled", false),
-        )
+        fun fromJson(o: JSONObject): AppRule {
+            val legacyKeyword = o.optString("keyword", "").trim()
+            val explicitKeywordFilter = o.optString("keywordFilter", "").trim().takeIf { it.isNotEmpty() }
+            return AppRule(
+                pkg = o.getString("pkg"),
+                label = o.optString("label", o.getString("pkg")),
+                enabled = o.optBoolean("enabled", true),
+                trigger = runCatching { Trigger.valueOf(o.optString("trigger", "NOTIFICATION")) }
+                    .getOrDefault(Trigger.NOTIFICATION),
+                pattern = Pattern.of(o.optString("pattern", "pulse")),
+                randomColor = o.optBoolean("randomColor", false),
+                color = o.optLong("color", CalibratedLedColors.EMERALD_GREEN.toLong()).toInt(),
+                durationMs = o.optInt("durationMs", 10_000),
+                speedMs = o.optInt("speedMs", 800),
+                brightness = o.optDouble("brightness", 1.0).toFloat(),
+                onlyWhenScreenOff = o.optBoolean("onlyWhenScreenOff", false),
+                onlyWhenFaceDown = o.optBoolean("onlyWhenFaceDown", false),
+                keyword = "",
+                conversationKey = o.optString("conversationKey", "").takeIf { it.isNotEmpty() },
+                conversationName = o.optString("conversationName", "").takeIf { it.isNotEmpty() },
+                contactFilter = o.optString("contactFilter", "").takeIf { it.isNotEmpty() },
+                keywordFilter = explicitKeywordFilter ?: legacyKeyword.takeIf { it.isNotEmpty() },
+                channelIdFilter = o.optString("channelIdFilter", "").takeIf { it.isNotEmpty() },
+                includeGroups = o.optBoolean("includeGroups", false),
+                conversationIsGroup = o.optBoolean("conversationIsGroup", false),
+                look = o.optJSONObject("look")?.let(Ambient::fromJson),
+                ignoreSilent = o.optBoolean("ignoreSilent", false),
+                excludedPackages = o.optJSONArray("excludedPackages")?.let { a ->
+                    (0 until a.length()).mapNotNull { a.optString(it).takeIf(String::isNotBlank) }.toSet()
+                } ?: emptySet(),
+                eventTarget = runCatching {
+                    EventTarget.valueOf(o.optString("eventTarget", EventTarget.ALL.name))
+                }.getOrDefault(EventTarget.ALL),
+                knockEnabled = o.optBoolean("knockEnabled", false),
+            )
+        }
     }
 }
 

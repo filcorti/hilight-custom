@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inspector_title">Ispettore notifiche</string>
+    <string name="inspector_copy_json">Copia come JSON</string>
+    <string name="inspector_send">Invia</string>
+    <string name="inspector_privacy_note">Solo nomi, ID e struttura. Il testo dei messaggi non viene mai mostrato né esportato.</string>
+
+    <string name="inspector_seen_one">Ultima notifica vista da HiLight.</string>
+    <string name="inspector_seen_many">Ultime %1$d notifiche viste da HiLight, dalla più recente.</string>
+
+    <string name="inspector_export_note">Ispettore notifiche HiLight, dalla più recente. %1$s</string>
+    <string name="inspector_copied_toast">Copiato come JSON</string>
+    <string name="inspector_share_chooser_title">Invia output ispettore</string>
+
+    <string name="inspector_empty_title">Nessuna notifica vista</string>
+    <string name="inspector_empty_body">Le notifiche appariranno qui man mano che arrivano.</string>
+    <string name="inspector_empty_access">Senza accesso alle notifiche non viene rilevato nulla. L\'elenco è tenuto solo in memoria.</string>
+
+    <string name="inspector_pill_read_failed">lettura fallita</string>
+    <string name="inspector_pill_name_found">nome trovato</string>
+    <string name="inspector_pill_no_name">nessun nome</string>
+
+    <string name="inspector_field_shortcut_id">ID scorciatoia: %1$s</string>
+    <string name="inspector_field_sender">Mittente: %1$s</string>
+    <string name="inspector_field_conversation">Conversazione: %1$s</string>
+    <string name="inspector_field_title">Titolo: %1$s</string>
+    <string name="inspector_field_messaging_style_detected">MessagingStyle: rilevato</string>
+    <string name="inspector_field_messaging_style_not_detected">MessagingStyle: non rilevato</string>
+
+    <string name="inspector_read_failed_note">Impossibile leggere questa notifica, quindi i campi mancano per errore.</string>
+    <string name="inspector_group_summary">Riepilogo di gruppo, ignorato da HiLight per evitare doppi lampeggi.</string>
+    <string name="inspector_no_name_note">Questa app non ha fornito un nome confrontabile; usa una regola per l\'intera app.</string>
+
+    <string name="service_watcher_channel_name">Monitoraggio background HiLight</string>
+    <string name="service_watcher_title">HiLight Studio</string>
+    <string name="service_watcher_text">Osserva le app con regole luminose</string>
+    <string name="service_watcher_text_face_down">Controlla se il telefono è a faccia in giù</string>
+    <string name="service_watcher_text_both">Osserva app con regole e posizione del telefono</string>
+</resources>

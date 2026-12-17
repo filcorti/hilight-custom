@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rules_use_saved_look">Usa preset salvato</string>
+    <string name="rules_saved_look_empty">Salva prima uno stile nella scheda Stile, poi sceglilo qui.</string>
+    <string name="rules_gradient_second_colour">Secondo colore sfumatura</string>
+    <string name="rules_custom_saved_look">I colori per LED provengono dal preset salvato.</string>
+    <string name="rules_ignore_silent">Ignora notifiche silenziose</string>
+    <string name="rules_ignore_silent_hint">Salta le notifiche contrassegnate da Android come silenziose o a bassa importanza.</string>
+    <string name="rules_exclude_app">Escludi un\'app</string>
+    <string name="rules_exclude_app_hint">Le app escluse ignorano questa regola generica. Le loro regole dedicate funzionano comunque.</string>
+    <string name="rules_remove_exclusion">Rimuovi</string>
+</resources>

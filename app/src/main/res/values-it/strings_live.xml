@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_status_unavailable">HiLight non disponibile</string>
+    <string name="live_status_testing">Test · %1$s</string>
+    <string name="live_status_on">HiLight · %1$s</string>
+    <string name="live_status_system">HiLight è gestito dal sistema</string>
+
+    <string name="live_hint_no_array">%1$s non ha LED HiLight — funzione riservata ai modelli Pro.</string>
+    <string name="live_hint_no_renderer">Collega un renderer in Impostazioni per pilotare i LED.</string>
+    <string name="live_hint_look">Gira il telefono per vederlo dal vivo.</string>
+    <string name="live_hint_take_over">Attiva il controllo della barra LED con l\'interruttore sotto.</string>
+
+    <string name="live_toggle_driving">HiLight attivo</string>
+    <string name="live_toggle_system">Gestito dal sistema</string>
+
+    <string name="live_suppressed_quiet_hours">Ore di silenzio: i LED restano spenti fino al termine della fascia.</string>
+    <string name="live_suppressed_low_battery">Batteria scarica, LED in pausa. La ricarica li riattiva.</string>
+    <string name="live_suppressed_power_saver">Risparmio energetico attivo, LED in pausa.</string>
+    <string name="live_suppressed_screen_on">Impostato per accendersi solo a schermo spento.</string>
+    <string name="live_suppressed_not_face_down">In attesa che il telefono sia a faccia in giù. I LED restano spenti.</string>
+
+    <string name="live_safety_resting">Pausa di sicurezza per proteggere i LED — uso recente elevato.</string>
+    <string name="live_safety_timed_out">Spegnimento automatico raggiunto. Cambia stile o riattiva l\'interruttore.</string>
+    <string name="live_safety_countdown">Spegnimento in %1$ds · ciclo usato %2$d%%</string>
+
+    <string name="live_renderer_pid">pid renderer %1$d · %2$s</string>
+    <string name="live_session_open">sessione aperta</string>
+    <string name="live_session_closed">sessione chiusa</string>
+
+    <string name="live_tests_title">Prova un effetto</string>
+    <string name="live_tests_caption">Si attiva per quattro secondi sui LED reali, poi torna al tuo stile.</string>
+    <string name="live_test_random">Casuale</string>
+
+    <string name="live_rules_title">Regole app</string>
+    <string name="live_rules_on_count">%1$d attive</string>
+    <string name="live_rules_empty">Nessuna regola. Aggiungi colori per app nella scheda App.</string>
+    <string name="live_rule_summary">%1$s · %2$s</string>
+    <string name="live_rule_random">casuale</string>
+    <string name="live_rule_notify">notifica</string>
+    <string name="live_rule_in_app">in app</string>
+
+    <string name="tile_label">HiLight</string>
+    <string name="tile_no_renderer">Nessun renderer</string>
+    <string name="tile_off">Spento</string>
+    <string name="tile_resting">In pausa</string>
+    <string name="tile_timed_out">Scaduto</string>
+
+    <string name="widget_colour">Colore</string>
+    <string name="widget_saturation">Saturazione</string>
+    <string name="widget_intensity">Intensità</string>
+    <string name="widget_percent">%1$d%%</string>
+</resources>

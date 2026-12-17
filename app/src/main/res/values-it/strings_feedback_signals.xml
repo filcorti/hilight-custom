@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="device_signals_title">Segnali dispositivo</string>
+    <string name="device_signals_description">Segnali luminosi opzionali. Restano valide ore di silenzio, limiti batteria e posizione a faccia in giù. Per DND e chiamate serve l\'accesso alle notifiche.</string>
+    <string name="device_signals_charging">Indicatore di ricarica</string>
+    <string name="device_signals_charging_description">Durante la ricarica lampeggia per 2 secondi ogni 15 secondi. Al livello di carica completa mostra invece una luce fissa per 2 secondi.</string>
+    <string name="device_signals_charging_color">Colore in ricarica</string>
+    <string name="device_signals_charged_color">Colore carica completa</string>
+    <string name="device_signals_full_percent">Livello carica completa: %1$d%%</string>
+    <string name="device_signals_dnd">Segnale attivazione DND</string>
+    <string name="device_signals_dnd_description">Emette un impulso di 2 secondi all\'attivazione di Non Disturbare, incluso Capovolgi per non disturbare.</string>
+    <string name="device_signals_calls">Segnale chiamata in arrivo</string>
+    <string name="device_signals_calls_description">Segnala le notifiche Android contrassegnate come chiamate in arrivo. Il supporto dipende dall\'app di chiamata.</string>
+</resources>

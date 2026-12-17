@@ -19,4 +19,11 @@ class DeviceSignalsTest {
         assertEquals(456, chargingSignalLook(settings, 80).color)
         assertEquals(Pattern.SOLID, chargingSignalLook(settings, 100).pattern)
     }
+
+    @Test fun callSignalUsesConfiguredPatternAndColor() {
+        val settings = DeviceSignalSettings(callPattern = Pattern.FIRE, callColor = 0xFF123456.toInt())
+        val look = callSignalLook(settings)
+        assertEquals(Pattern.FIRE, look.pattern)
+        assertEquals(0xFF123456.toInt(), look.color)
+    }
 }

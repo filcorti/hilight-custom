@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="style_always_on_style">Stile sempre attivo</string>
+    <string name="style_control_off_warning">Il controllo è spento — attivalo in Live per vederlo sui LED.</string>
+
+    <string name="style_change_every">Cambia ogni</string>
+    <string name="style_colour_per_led">Un colore per LED</string>
+    <string name="style_fade_between_colours">Sfuma tra i colori</string>
+    <string name="style_saturation">Saturazione</string>
+
+    <string name="style_rainbow_spread">Distribuisci sui LED</string>
+    <string name="style_rainbow_spread_off">Spento imposta tutti i LED sulla stessa tonalità.</string>
+
+    <string name="style_per_led_colours">Colori per singolo LED</string>
+    <string name="style_per_led_hint">Il LED 1 è il più vicino al flash. Tocca un LED e scegli il colore.</string>
+    <string name="style_led_number">LED %1$d</string>
+    <string name="style_rotate_around_array">Ruota lungo la barra</string>
+    <string name="style_rotate_off">spento</string>
+    <string name="style_wallpaper">Sfondo</string>
+
+    <string name="style_gradient_start">Inizio</string>
+    <string name="style_gradient_end">Fine</string>
+
+    <string name="style_off_body">I LED restano spenti finché non scatta una regola app.</string>
+    <string name="style_colour">Colore</string>
+
+    <string name="style_timing">Tempistica</string>
+    <string name="style_time_per_cycle">Durata del ciclo</string>
+    <string name="style_shorter_is_faster">Più breve è più veloce.</string>
+    <string name="style_brightness">Luminosità</string>
+    <string name="style_brightness_note">I LED non hanno un canale di luminosità dedicato: questo valore scala l\'RGB.</string>
+    <string name="style_percent">%1$d%%</string>
+
+    <string name="style_presets">Preset</string>
+    <string name="style_presets_saved">%1$d salvati</string>
+    <string name="style_presets_empty">Salva lo stile attuale per richiamarlo in seguito.</string>
+    <string name="style_export">Esporta</string>
+    <string name="style_import">Importa</string>
+    <string name="style_name_this_look">Dai un nome allo stile</string>
+    <string name="style_name_field">Nome</string>
+    <string name="style_preset_default_name">Preset %1$d</string>
+    <string name="style_paste_exported_presets">Incolla preset esportati</string>
+    <string name="style_import_json_field">JSON</string>
+    <string name="style_import_failed">Impossibile leggere questo JSON</string>
+    <string name="style_import_count">Importati %1$d</string>
+    <string name="style_export_chooser">Esporta preset</string>
+</resources>

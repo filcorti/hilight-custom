@@ -2,6 +2,7 @@ package com.hilight.studio
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -602,5 +603,37 @@ class ConversationMatchTest {
 
         val noMatchResult = ConversationMatch.resolve(listOf(rule), nonMatchingNotif)
         assertNull(noMatchResult)
+    }
+
+    @Test
+    fun `distinct keyword rules for same app have distinct ids and do not collide`() {
+        val urgent = AppRule(pkg = WHATSAPP, label = "WhatsApp", keywordFilter = "Urgente")
+        val bank = AppRule(pkg = WHATSAPP, label = "WhatsApp", keywordFilter = "Bonifico")
+        val plain = AppRule(pkg = WHATSAPP, label = "WhatsApp")
+
+        assertNotEquals(urgent.id, bank.id)
+        assertNotEquals(urgent.id, plain.id)
+
+        val urgentMsg = notif(pkg = WHATSAPP, title = "Capo", text = "Messaggio urgente")
+        val bankMsg = notif(pkg = WHATSAPP, title = "Banca", text = "Bonifico ricevuto")
+        val otherMsg = notif(pkg = WHATSAPP, title = "Amico", text = "Ciao")
+
+        val rules = listOf(plain, urgent, bank)
+        assertEquals(urgent.id, ConversationMatch.resolve(rules, urgentMsg)?.id)
+        assertEquals(bank.id, ConversationMatch.resolve(rules, bankMsg)?.id)
+        assertEquals(plain.id, ConversationMatch.resolve(rules, otherMsg)?.id)
+    }
+
+    @Test
+    fun `legacy keyword json migrates into keywordFilter`() {
+        val legacyJson = org.json.JSONObject().apply {
+            put("pkg", WHATSAPP)
+            put("label", "WhatsApp")
+            put("keyword", "OTP")
+        }
+        val migrated = AppRule.fromJson(legacyJson)
+        assertEquals("", migrated.keyword)
+        assertEquals("OTP", migrated.keywordFilter)
+        assertEquals("OTP", migrated.effectiveKeyword)
     }
 }

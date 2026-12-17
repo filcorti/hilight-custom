@@ -291,16 +291,25 @@ object ConversationMatch {
             if (rule.ignoreSilent && info.isSilent) null else rule to strength
 
         fun matchesAdvancedFilters(rule: AppRule, info: MessageInfo): Boolean {
-            val contactOk = rule.contactFilter.isNullOrBlank() || listOfNotNull(info.sender, info.title, info.conversationTitle).any { it.contains(rule.contactFilter, ignoreCase = true) }
-            val keywordOk = rule.keywordFilter.isNullOrBlank() || listOfNotNull(info.text, info.title).any { it.contains(rule.keywordFilter, ignoreCase = true) }
+            val kw = rule.effectiveKeyword
+            val contactOk = rule.contactFilter.isNullOrBlank() ||
+                listOfNotNull(info.sender, info.title, info.conversationTitle)
+                    .any { it.contains(rule.contactFilter, ignoreCase = true) }
+            val keywordOk = kw == null ||
+                listOfNotNull(info.text, info.title, info.sender, info.conversationTitle)
+                    .any { it.contains(kw, ignoreCase = true) }
             val channelOk = rule.channelIdFilter.isNullOrBlank() || rule.channelIdFilter == info.channelId
-            val hasAdvanced = !rule.contactFilter.isNullOrBlank() || !rule.keywordFilter.isNullOrBlank() || !rule.channelIdFilter.isNullOrBlank()
-            return !hasAdvanced || (contactOk && keywordOk && channelOk)
+            return !rule.hasAdvancedFilters || (contactOk && keywordOk && channelOk)
         }
 
         // 1. Rules with advanced filters matching pkg or catch-all
         val bestAdvanced = candidates
-            .filter { (!it.contactFilter.isNullOrBlank() || !it.keywordFilter.isNullOrBlank() || !it.channelIdFilter.isNullOrBlank()) && (it.pkg == info.pkg || it.isCatchAll) && matchesAdvancedFilters(it, info) }
+            .filter { rule ->
+                rule.hasAdvancedFilters &&
+                    (rule.pkg == info.pkg || rule.isCatchAll) &&
+                    (!rule.isConversationRule || strength(rule, info) != null) &&
+                    matchesAdvancedFilters(rule, info)
+            }
             .mapNotNull { rule ->
                 val s = strength(rule, info) ?: if (rule.pkg == info.pkg) MatchStrength.APP else MatchStrength.CATCH_ALL
                 Triple(rule, s, if (rule.pkg == info.pkg) 1 else 0)
@@ -310,7 +319,7 @@ object ConversationMatch {
 
         // 2. Standard conversation rules
         val best = candidates
-            .filter { it.isConversationRule && (it.pkg == info.pkg || it.isCatchAll) }
+            .filter { it.isConversationRule && !it.hasAdvancedFilters && (it.pkg == info.pkg || it.isCatchAll) }
             .mapNotNull { rule ->
                 strength(rule, info)?.let { s -> Triple(rule, s, if (rule.pkg == info.pkg) 1 else 0) }
             }
@@ -318,11 +327,11 @@ object ConversationMatch {
         if (best != null) return accepted(best.first, best.second)
 
         // 3. Exact package rules without filters
-        candidates.firstOrNull { it.pkg == info.pkg && !it.isConversationRule && it.contactFilter.isNullOrBlank() && it.keywordFilter.isNullOrBlank() && it.channelIdFilter.isNullOrBlank() }
+        candidates.firstOrNull { it.pkg == info.pkg && !it.isConversationRule && !it.hasAdvancedFilters }
             ?.let { return accepted(it, MatchStrength.APP) }
 
         // 4. Catch-all rules without filters
-        return candidates.firstOrNull { it.isCatchAll && !it.isConversationRule && it.contactFilter.isNullOrBlank() && it.keywordFilter.isNullOrBlank() && it.channelIdFilter.isNullOrBlank() }
+        return candidates.firstOrNull { it.isCatchAll && !it.isConversationRule && !it.hasAdvancedFilters }
             ?.let { accepted(it, MatchStrength.CATCH_ALL) }
     }
 

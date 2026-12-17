@@ -31,8 +31,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -45,7 +43,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -56,7 +53,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
@@ -64,6 +60,8 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -158,10 +156,10 @@ fun CollapsibleCard(
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
-enum class SetupSection(val title: String) {
-    BEHAVIOR("Comportamento"),
-    REST("Riposo"),
-    SYSTEM("Sistema")
+enum class SetupSection(@StringRes val titleRes: Int) {
+    BEHAVIOR(R.string.setup_section_behavior),
+    REST(R.string.setup_section_rest),
+    SYSTEM(R.string.setup_section_system)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -185,7 +183,7 @@ fun SetupSectionSelector(
                 icon = {
                     SegmentedButtonDefaults.Icon(active = selectedSection == section)
                 },
-                label = { Text(section.title, style = MaterialTheme.typography.labelLarge) }
+                label = { Text(stringResource(section.titleRes), style = MaterialTheme.typography.labelLarge) }
             )
         }
     }
@@ -225,14 +223,8 @@ fun SetupScreen(store: Store) {
     val faceDownState by store.faceDownState.collectAsStateWithLifecycle()
     val breatheReminderEnabled by store.breatheReminderEnabled.collectAsStateWithLifecycle()
     val breatheReminderIntervalSec by store.breatheReminderIntervalSec.collectAsStateWithLifecycle()
-    val scheduledQuietEnabled by store.scheduledQuietEnabled.collectAsStateWithLifecycle()
-    val scheduledQuietStartHour by store.scheduledQuietStartHour.collectAsStateWithLifecycle()
-    val scheduledQuietStartMinute by store.scheduledQuietStartMinute.collectAsStateWithLifecycle()
-    val scheduledQuietEndHour by store.scheduledQuietEndHour.collectAsStateWithLifecycle()
-    val scheduledQuietEndMinute by store.scheduledQuietEndMinute.collectAsStateWithLifecycle()
 
-    var showStartPicker by remember { mutableStateOf(false) }
-    var showEndPicker by remember { mutableStateOf(false) }
+    var timePickerRequest by remember { mutableStateOf<Pair<Int, (Int) -> Unit>?>(null) }
     val faceDownSensorAvailable = remember(ctx) { ForegroundWatcher.hasFaceDownSensor(ctx) }
     val glowSuppression = suppression?.takeIf {
         it.settingsSection() == SettingsSuppressionSection.GLOW
@@ -269,11 +261,15 @@ fun SetupScreen(store: Store) {
                         }
                     }
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(ctx, "Backup salvato con successo!", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(ctx, R.string.setup_backup_saved, Toast.LENGTH_SHORT).show()
                     }
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(ctx, "Errore salvataggio: ${e.message}", Toast.LENGTH_LONG).show()
+                        Toast.makeText(
+                            ctx,
+                            resources.getString(R.string.setup_backup_save_error, e.message.orEmpty()),
+                            Toast.LENGTH_LONG,
+                        ).show()
                     }
                 }
             }
@@ -296,14 +292,18 @@ fun SetupScreen(store: Store) {
                     }
                     withContext(Dispatchers.Main) {
                         if (success) {
-                            Toast.makeText(ctx, "Configurazione ripristinata!", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(ctx, R.string.setup_backup_restored, Toast.LENGTH_SHORT).show()
                         } else {
-                            Toast.makeText(ctx, "File di backup non valido", Toast.LENGTH_LONG).show()
+                            Toast.makeText(ctx, R.string.setup_backup_invalid, Toast.LENGTH_LONG).show()
                         }
                     }
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(ctx, "Errore importazione: ${e.message}", Toast.LENGTH_LONG).show()
+                        Toast.makeText(
+                            ctx,
+                            resources.getString(R.string.setup_backup_import_error, e.message.orEmpty()),
+                            Toast.LENGTH_LONG,
+                        ).show()
                     }
                 }
             }
@@ -346,18 +346,13 @@ fun SetupScreen(store: Store) {
         }
     }
 
-    LaunchedEffect(Unit) {
-        withContext(Dispatchers.IO) {
-            while (true) {
-                val notif = hasNotificationAccess(ctx)
-                val usage = ForegroundWatcher.hasUsageAccess(ctx)
-                withContext(Dispatchers.Main) {
-                    notifAccess = notif
-                    usageAccess = usage
-                    store.shizuku.refresh()
-                }
-                delay(1500)
-            }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        ioScope.launch {
+            val notif = withContext(Dispatchers.IO) { hasNotificationAccess(ctx) }
+            val usage = withContext(Dispatchers.IO) { ForegroundWatcher.hasUsageAccess(ctx) }
+            notifAccess = notif
+            usageAccess = usage
+            store.shizuku.refresh()
         }
     }
 
@@ -399,9 +394,9 @@ fun SetupScreen(store: Store) {
                     }
 
                     PixelCard {
-                        SectionTitle("Promemoria Notifiche a Schermo Spento")
-                        Caption("Emette un delicato impulso di respiro a basso consumo a intervalli regolari finché la notifica non viene letta.")
-                        ToggleRow("Breathe Reminder", breatheReminderEnabled) {
+                        SectionTitle(stringResource(R.string.setup_breathe_reminder_title))
+                        Caption(stringResource(R.string.setup_breathe_reminder_body))
+                        ToggleRow(stringResource(R.string.setup_breathe_reminder_toggle), breatheReminderEnabled) {
                             store.setBreatheReminderEnabled(it)
                         }
                         if (breatheReminderEnabled) {
@@ -496,11 +491,19 @@ fun SetupScreen(store: Store) {
                                     if (window.enabled) {
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                             FilledTonalButton(
-                                                onClick = { pickTime(ctx, window.startMin) { store.setQuietDay(day, window.copy(startMin = it)) } },
+                                                onClick = {
+                                                    timePickerRequest = window.startMin to {
+                                                        store.setQuietDay(day, window.copy(startMin = it))
+                                                    }
+                                                },
                                                 modifier = Modifier.weight(1f),
                                             ) { ButtonLabel(stringResource(R.string.setup_quiet_from, clock(window.startMin))) }
                                             FilledTonalButton(
-                                                onClick = { pickTime(ctx, window.endMin) { store.setQuietDay(day, window.copy(endMin = it)) } },
+                                                onClick = {
+                                                    timePickerRequest = window.endMin to {
+                                                        store.setQuietDay(day, window.copy(endMin = it))
+                                                    }
+                                                },
                                                 modifier = Modifier.weight(1f),
                                             ) { ButtonLabel(stringResource(R.string.setup_quiet_until, clock(window.endMin))) }
                                         }
@@ -509,11 +512,19 @@ fun SetupScreen(store: Store) {
                             } else {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                     FilledTonalButton(
-                                        onClick = { pickTime(ctx, quietStart) { store.setQuietHours(true, startMin = it) } },
+                                        onClick = {
+                                            timePickerRequest = quietStart to {
+                                                store.setQuietHours(true, startMin = it)
+                                            }
+                                        },
                                         modifier = Modifier.weight(1f),
                                     ) { ButtonLabel(stringResource(R.string.setup_quiet_from, clock(quietStart))) }
                                     FilledTonalButton(
-                                        onClick = { pickTime(ctx, quietEnd) { store.setQuietHours(true, endMin = it) } },
+                                        onClick = {
+                                            timePickerRequest = quietEnd to {
+                                                store.setQuietHours(true, endMin = it)
+                                            }
+                                        },
                                         modifier = Modifier.weight(1f),
                                     ) { ButtonLabel(stringResource(R.string.setup_quiet_until, clock(quietEnd))) }
                                 }
@@ -546,75 +557,16 @@ fun SetupScreen(store: Store) {
 
                     DeviceSignalsSection(store)
 
-                    ElevatedCard(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.elevatedCardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                        )
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Text(
-                                text = "Silenzioso programmato",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Caption("Disattiva i LED automaticamente durante la fascia oraria impostata.")
-                            ToggleRow("Silenzioso programmato", scheduledQuietEnabled) {
-                                store.setScheduledQuietEnabled(it)
-                            }
-                            if (scheduledQuietEnabled) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                ) {
-                                    FilledTonalButton(
-                                        onClick = { showStartPicker = true },
-                                        modifier = Modifier.weight(1f)
-                                    ) {
-                                        ButtonLabel("Inizio: %02d:%02d".format(scheduledQuietStartHour, scheduledQuietStartMinute))
-                                    }
-                                    FilledTonalButton(
-                                        onClick = { showEndPicker = true },
-                                        modifier = Modifier.weight(1f)
-                                    ) {
-                                        ButtonLabel("Fine: %02d:%02d".format(scheduledQuietEndHour, scheduledQuietEndMinute))
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    if (showStartPicker) {
+                    timePickerRequest?.let { (initialMinutes, onPicked) ->
                         M3TimePickerDialog(
-                            initialHour = scheduledQuietStartHour,
-                            initialMinute = scheduledQuietStartMinute,
-                            onDismiss = { showStartPicker = false },
+                            initialHour = initialMinutes / 60,
+                            initialMinute = initialMinutes % 60,
+                            is24Hour = android.text.format.DateFormat.is24HourFormat(ctx),
+                            onDismiss = { timePickerRequest = null },
                             onConfirm = { h, m ->
-                                store.setScheduledQuietStartHour(h)
-                                store.setScheduledQuietStartMinute(m)
-                                showStartPicker = false
-                            }
-                        )
-                    }
-
-                    if (showEndPicker) {
-                        M3TimePickerDialog(
-                            initialHour = scheduledQuietEndHour,
-                            initialMinute = scheduledQuietEndMinute,
-                            onDismiss = { showEndPicker = false },
-                            onConfirm = { h, m ->
-                                store.setScheduledQuietEndHour(h)
-                                store.setScheduledQuietEndMinute(m)
-                                showEndPicker = false
-                            }
+                                onPicked(h * 60 + m)
+                                timePickerRequest = null
+                            },
                         )
                     }
                 }
@@ -629,23 +581,35 @@ fun SetupScreen(store: Store) {
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(Modifier.weight(1f)) {
-                                Text("Stato Demone HiLight", style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold))
+                                Text(
+                                    stringResource(R.string.setup_daemon_status_title),
+                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                                )
                                 Spacer(Modifier.height(4.dp))
                                 Caption(
-                                    if (rendererConnected) "Connesso tramite ${stringResource(transport.labelRes)}"
-                                    else "Servizio demone non connesso"
+                                    if (rendererConnected) {
+                                        stringResource(
+                                            R.string.setup_daemon_connected_via,
+                                            stringResource(transport.labelRes),
+                                        )
+                                    } else {
+                                        stringResource(R.string.setup_daemon_disconnected)
+                                    }
                                 )
                             }
                             LivePill(
-                                text = if (rendererConnected) "Connesso" else "Offline",
+                                text = stringResource(
+                                    if (rendererConnected) R.string.setup_daemon_pill_connected
+                                    else R.string.setup_daemon_pill_offline
+                                ),
                                 ok = rendererConnected,
                             )
                         }
                     }
 
                     PixelCard(tone = 2) {
-                        SectionTitle("Backup e Ripristino")
-                        Caption("Esporta le tue regole app e promemoria in un file JSON o ripristina un backup precedente.")
+                        SectionTitle(stringResource(R.string.setup_backup_title))
+                        Caption(stringResource(R.string.setup_backup_body))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -654,20 +618,20 @@ fun SetupScreen(store: Store) {
                                 onClick = { exportLauncher.launch("hilight_backup.json") },
                                 modifier = Modifier.weight(1f)
                             ) {
-                                ButtonLabel("Esporta")
+                                ButtonLabel(stringResource(R.string.setup_backup_export))
                             }
                             FilledTonalButton(
                                 onClick = { importLauncher.launch(arrayOf("application/json")) },
                                 modifier = Modifier.weight(1f)
                             ) {
-                                ButtonLabel("Importa")
+                                ButtonLabel(stringResource(R.string.setup_backup_import))
                             }
                         }
                     }
 
                     PixelCard {
-                        SectionTitle("Permessi di Accesso")
-                        Caption("Configura i listener di sistema per rilevare le notifiche e le app in esecuzione.")
+                        SectionTitle(stringResource(R.string.setup_access_title))
+                        Caption(stringResource(R.string.setup_access_body))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -676,13 +640,23 @@ fun SetupScreen(store: Store) {
                                 onClick = { ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
                                 modifier = Modifier.weight(1f),
                             ) {
-                                ButtonLabel(if (notifAccess) "Notifiche ✓" else "Notifiche")
+                                ButtonLabel(
+                                    stringResource(
+                                        if (notifAccess) R.string.setup_access_notifications_ok
+                                        else R.string.setup_access_notifications
+                                    )
+                                )
                             }
                             FilledTonalButton(
                                 onClick = { ctx.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) },
                                 modifier = Modifier.weight(1f),
                             ) {
-                                ButtonLabel(if (usageAccess) "Uso App ✓" else "Uso App")
+                                ButtonLabel(
+                                    stringResource(
+                                        if (usageAccess) R.string.setup_access_usage_ok
+                                        else R.string.setup_access_usage
+                                    )
+                                )
                             }
                         }
                         Row(
@@ -700,7 +674,10 @@ fun SetupScreen(store: Store) {
                         }
                     }
 
-                    CollapsibleCard(title = "Renderer Privilegiato (Root / Shizuku / ADB)", initiallyExpanded = false) {
+                    CollapsibleCard(
+                        title = stringResource(R.string.setup_renderer_section),
+                        initiallyExpanded = false,
+                    ) {
                         val rootPresent = rootState == RootBackend.State.AVAILABLE ||
                                 rootState == RootBackend.State.REQUESTING ||
                                 rootState == RootBackend.State.STARTING ||
@@ -773,7 +750,10 @@ fun SetupScreen(store: Store) {
                         )
                     }
 
-                    CollapsibleCard(title = "Diagnostica LED e Test", initiallyExpanded = false) {
+                    CollapsibleCard(
+                        title = stringResource(R.string.setup_diagnostics_section),
+                        initiallyExpanded = false,
+                    ) {
                         SectionTitle(stringResource(R.string.setup_test_title))
                         Caption(stringResource(R.string.setup_test_body))
                         selfTestWarning?.let { Caption(it) }
@@ -875,33 +855,41 @@ fun SetupScreen(store: Store) {
 
                     PixelCard {
                         SectionTitle(
-                            "Controllo Aggiornamenti",
+                            stringResource(R.string.setup_updates_title),
                             trailing = {
-                                Caption("Versione: v${BuildConfig.VERSION_NAME}")
+                                Caption(stringResource(R.string.setup_updates_version, BuildConfig.VERSION_NAME))
                             },
                         )
                         when {
-                            checkingForUpdates -> Caption("Verifica in corso...")
+                            checkingForUpdates -> Caption(stringResource(R.string.setup_updates_checking))
                             updateResult is UpdateCheckResult.Current -> {
-                                Text("L'app è aggiornata all'ultima versione", style = MaterialTheme.typography.bodyMedium, color = Color(0xFF4CAF50))
+                                Text(
+                                    stringResource(R.string.setup_updates_current),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
                             }
                             updateResult is UpdateCheckResult.Available -> Caption(
-                                "Nuova versione disponibile: ${(updateResult as UpdateCheckResult.Available).release.versionName}"
+                                stringResource(
+                                    R.string.setup_updates_available,
+                                    (updateResult as UpdateCheckResult.Available).release.versionName,
+                                )
                             )
                             updateResult is UpdateCheckResult.NoPublishedRelease ->
-                                Caption("Nessuna release pubblicata sul repository remoto")
-                            updateResult is UpdateCheckResult.Failed -> Caption("Impossibile connettersi a GitHub")
-                            else -> Caption("Verifica se è presente una nuova build sul repository.")
+                                Caption(stringResource(R.string.setup_updates_none))
+                            updateResult is UpdateCheckResult.Failed ->
+                                Caption(stringResource(R.string.setup_updates_failed))
+                            else -> Caption(stringResource(R.string.setup_updates_prompt))
                         }
 
                         val available = updateResult as? UpdateCheckResult.Available
                         if (available != null && !checkingForUpdates) {
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Button(onClick = { openExternalUrl(ctx, available.release.pageUrl) }) {
-                                    ButtonLabel("Apri Release")
+                                    ButtonLabel(stringResource(R.string.setup_updates_open_release))
                                 }
                                 TextButton(onClick = checkForUpdates) {
-                                    ButtonLabel("Riprova")
+                                    ButtonLabel(stringResource(R.string.setup_updates_retry))
                                 }
                             }
                         } else {
@@ -910,15 +898,20 @@ fun SetupScreen(store: Store) {
                                 enabled = !checkingForUpdates,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                ButtonLabel(if (checkingForUpdates) "Verifica in corso..." else "Verifica aggiornamenti")
+                                ButtonLabel(
+                                    stringResource(
+                                        if (checkingForUpdates) R.string.setup_updates_checking
+                                        else R.string.setup_updates_check_button
+                                    )
+                                )
                             }
                         }
-                        
+
                         OutlinedButton(
                             onClick = { openExternalUrl(ctx, "https://github.com/filcorti/hilight-custom/actions") },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            ButtonLabel("CI / GitHub Actions")
+                            ButtonLabel(stringResource(R.string.setup_updates_ci_button))
                         }
                     }
                 }
@@ -1130,16 +1123,6 @@ private fun postSelfTestNotification(ctx: Context) {
 
 fun clock(minutes: Int): String = "%02d:%02d".format(minutes / 60, minutes % 60)
 
-private fun pickTime(ctx: Context, currentMinutes: Int, onPicked: (Int) -> Unit) {
-    android.app.TimePickerDialog(
-        ctx,
-        { _, hour, minute -> onPicked(hour * 60 + minute) },
-        currentMinutes / 60,
-        currentMinutes % 60,
-        android.text.format.DateFormat.is24HourFormat(ctx),
-    ).show()
-}
-
 private fun hasNotificationAccess(ctx: Context): Boolean {
     val flat = Settings.Secure.getString(ctx.contentResolver, "enabled_notification_listeners")
         ?: return false
@@ -1151,24 +1134,25 @@ private fun hasNotificationAccess(ctx: Context): Boolean {
 fun M3TimePickerDialog(
     initialHour: Int,
     initialMinute: Int,
+    is24Hour: Boolean = true,
     onDismiss: () -> Unit,
     onConfirm: (Int, Int) -> Unit
 ) {
     val state = rememberTimePickerState(
         initialHour = initialHour,
         initialMinute = initialMinute,
-        is24Hour = true,
+        is24Hour = is24Hour,
     )
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(onClick = { onConfirm(state.hour, state.minute) }) {
-                Text("OK")
+                Text(stringResource(R.string.action_ok))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Annulla")
+                Text(stringResource(R.string.action_cancel))
             }
         },
         text = {

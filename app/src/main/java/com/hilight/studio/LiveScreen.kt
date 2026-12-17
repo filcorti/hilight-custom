@@ -264,7 +264,7 @@ fun LiveScreen(store: Store) {
         SectionTitle(
             stringResource(R.string.live_tests_title),
             trailing = {
-                Caption("${corePatterns.size} effetti")
+                Caption(stringResource(R.string.live_effects_count, corePatterns.size))
             }
         )
         Caption(stringResource(R.string.live_tests_caption))

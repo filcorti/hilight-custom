@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_test_blocked_dnd">Il test è in pausa per Non Disturbare.</string>
+    <string name="setup_quiet_by_day">Imposta orari per ogni giorno</string>
+    <string name="setup_quiet_by_day_note">Ogni fascia inizia nel giorno selezionato. Gli orari notturni proseguono fino al mattino successivo. Orari identici indicano nessuna pausa.</string>
+    <string name="setup_test_needs_listener">Abilita l\'accesso alle notifiche per HiLight prima del test.</string>
+    <string name="setup_test_needs_notifications">Consenti le notifiche di HiLight e il canale Test automatico prima del test.</string>
+</resources>

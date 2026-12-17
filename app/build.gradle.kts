@@ -30,8 +30,8 @@ android {
         // supported hardware prevents installation on devices the renderer cannot support.
         minSdk = 37
         targetSdk = 37
-        versionCode = 41
-        versionName = "1.1.1"
+        versionCode = 42
+        versionName = "1.1.2"
         ndk {
             abiFilters.addAll(listOf("arm64-v8a"))
         }
@@ -66,7 +66,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("shared")
+            signingConfig = signingConfigs.getByName("release").takeIf { it.storeFile != null }
+                ?: signingConfigs.getByName("shared")
         }
     }
 

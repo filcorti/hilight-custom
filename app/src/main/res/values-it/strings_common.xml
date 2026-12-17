@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Schede -->
+    <string name="tab_live">Live</string>
+    <string name="tab_style">Stile</string>
+    <string name="tab_apps">App</string>
+    <string name="tab_setup">Impostazioni</string>
+
+    <!-- Pattern -->
+    <string name="pattern_off">Spento</string>
+    <string name="pattern_solid">Fisso</string>
+    <string name="pattern_gradient">Sfumatura</string>
+    <string name="pattern_breathe">Respiro</string>
+    <string name="pattern_blink">Lampeggio</string>
+    <string name="pattern_pulse">Impulso</string>
+    <string name="pattern_chase">Inseguimento</string>
+    <string name="pattern_comet">Cometa</string>
+    <string name="pattern_wave">Onda</string>
+    <string name="pattern_rainbow">Arcobaleno</string>
+    <string name="pattern_rainbow_short">Arcobal.</string>
+    <string name="pattern_meter">Barra</string>
+    <string name="pattern_strobe">Strobo</string>
+    <string name="pattern_heartbeat">Battito</string>
+    <string name="pattern_bounce">Rimbalzo</string>
+    <string name="pattern_radar">Radar</string>
+    <string name="pattern_converge">Convergenza</string>
+    <string name="pattern_glitch">Glitch</string>
+    <string name="pattern_scanner">Scanner</string>
+    <string name="pattern_diverge">Divergenza</string>
+    <string name="pattern_clockwise_fill">Riempimento orario</string>
+    <string name="pattern_aurora">Aurora</string>
+    <string name="pattern_fire">Fuoco</string>
+    <string name="pattern_ripple">Increspatura</string>
+    <string name="pattern_sparkle">Scintilla</string>
+    <string name="pattern_random">Colori casuali</string>
+    <string name="pattern_custom">Personalizzato per LED</string>
+    <string name="pattern_valeria">Valeria (V)</string>
+    <string name="pattern_valeria_short">Valeria</string>
+    <string name="pattern_morse">Morse (V)</string>
+    <string name="pattern_morse_short">Morse</string>
+
+    <!-- Significato del ciclo -->
+    <string name="cycle_breathe">Un respiro completo: si accende al massimo e si attenua.</string>
+    <string name="cycle_blink">Una coppia acceso-spento — acceso per la prima metà.</string>
+    <string name="cycle_pulse">Un lampo rapido al massimo, poi sfuma.</string>
+    <string name="cycle_chase">Un giro completo di un singolo LED acceso su tutti e otto.</string>
+    <string name="cycle_comet">Un giro della testa della cometa con scia di 3 LED.</string>
+    <string name="cycle_wave">Un\'onda che attraversa una volta l\'intera barra.</string>
+    <string name="cycle_rainbow">Un giro completo attraverso tutte le tonalità.</string>
+    <string name="cycle_meter">Riempimento progressivo da 1 a 8 LED, poi si azzera.</string>
+    <string name="cycle_strobe">Una rapida raffica tripla seguita da una pausa.</string>
+    <string name="cycle_heartbeat">Un doppio battito cardiaco seguito da una pausa.</string>
+    <string name="cycle_bounce">Un rimbalzo avanti e indietro lungo i LED.</string>
+    <string name="cycle_radar">Una scansione radar fluida lungo la barra.</string>
+    <string name="cycle_converge">Due fasci convergono al centro ed esplodono verso l\'esterno.</string>
+    <string name="cycle_glitch">Micro-scintille digitali irregolari e sfarfallii cyber.</string>
+    <string name="cycle_scanner">Una scansione fluida avanti e indietro con scia.</string>
+    <string name="cycle_diverge">Un\'espansione simmetrica dal centro verso l\'esterno.</string>
+    <string name="cycle_clockwise_fill">Un riempimento sequenziale progressivo, poi si azzera.</string>
+    <string name="cycle_aurora">Un movimento etereo di luci ondulate bicolore.</string>
+    <string name="cycle_ripple">Un impatto centrale con onde che si propagano all\'esterno.</string>
+    <string name="cycle_sparkle">Un bagliore di fondo punteggiato da lampi casuali.</string>
+    <string name="cycle_valeria">Due fasci simmetrici convergono al centro con un lampo dorato.</string>
+    <string name="cycle_morse">La trasmissione in codice Morse del nome VALERIA.</string>
+
+    <!-- Condizioni di pausa -->
+    <string name="suppression_quiet_hours">Ore di silenzio</string>
+    <string name="test_blocked_by_guard">Test bloccato: %1$s</string>
+    <string name="suppression_low_battery">Batteria scarica</string>
+    <string name="suppression_power_saver">Risparmio energetico</string>
+    <string name="suppression_screen_on">Solo a schermo spento</string>
+    <string name="suppression_not_face_down">Solo a faccia in giù</string>
+
+    <!-- Posizione telefono -->
+    <string name="face_down_notice_title">Da testare — usa con cautela</string>
+    <string name="face_down_notice_body">I sensori di posizione si comportano in modo diverso sui vari dispositivi. Mentre questa opzione è attiva, HiLight mostra una notifica a bassa priorità per continuare a verificare la posizione del telefono. Se il sensore non è disponibile o i dati sono obsoleti, HiLight resta spento.</string>
+    <string name="face_down_caution">Da testare — usa con cautela. HiLight mostra una notifica a bassa priorità mentre monitora la posizione del telefono.</string>
+    <string name="face_down_no_sensor">Nessun sensore di posizione adatto disponibile, quindi questa opzione non può essere attivata.</string>
+    <string name="face_down_status_label">Posizione telefono</string>
+    <string name="face_down_state_inactive">inattivo</string>
+    <string name="face_down_state_starting">avvio…</string>
+    <string name="face_down_state_checking">verifica…</string>
+    <string name="face_down_state_face_down">a faccia in giù</string>
+    <string name="face_down_state_not_face_down">non a faccia in giù</string>
+    <string name="face_down_state_unavailable">sensore non disponibile</string>
+    <string name="face_down_state_stale">lettura obsoleta</string>
+    <string name="face_down_state_start_failed">avvio non riuscito</string>
+
+    <!-- Trasporti -->
+    <string name="transport_auto">Auto</string>
+    <string name="transport_shizuku">Shizuku</string>
+    <string name="transport_adb">Helper ADB</string>
+    <string name="transport_root">Root</string>
+
+    <!-- Durate -->
+    <string name="duration_ms">%1$dms</string>
+    <string name="duration_seconds_fraction">%1$ss</string>
+    <string name="duration_seconds">%1$ds</string>
+    <string name="duration_minutes">%1$dm</string>
+    <string name="duration_minutes_seconds">%1$dm %2$ds</string>
+    <string name="duration_seconds_field">Secondi</string>
+    <string name="duration_edit_seconds_action">Inserisci secondi esatti</string>
+
+    <!-- Pulsanti comuni -->
+    <string name="common_cancel">Annulla</string>
+    <string name="common_save">Salva</string>
+    <string name="common_close">Chiudi</string>
+    <string name="common_edit">Modifica</string>
+    <string name="common_test">Test</string>
+    <string name="common_delete">Elimina</string>
+    <string name="common_continue">Continua</string>
+    <string name="common_keep_it_short">Mantieni breve</string>
+    <string name="common_none">nessuno</string>
+    <string name="common_i_understand">Ho capito</string>
+    <string name="common_percent">%1$d%%</string>
+
+    <string name="device_generic">questo dispositivo</string>
+
+</resources>

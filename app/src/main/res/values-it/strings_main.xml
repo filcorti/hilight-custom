@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="main_connected_pill">%1$d LED · %2$s</string>
+    <string name="main_not_connected">non connesso</string>
+
+    <string name="hero_description">%1$s, barra fotocamera con LED HiLight. %2$s</string>
+    <string name="hero_no_array">Questo modello non dispone della barra LED HiLight.</string>
+    <string name="hero_array_off">La barra LED è spenta.</string>
+    <string name="hero_showing">Mostra %1$s.</string>
+    <string name="hero_strip_preview">Anteprima di %1$s sugli otto LED</string>
+    <string name="hero_strip_off">Anteprima spenta: %1$s</string>
+</resources>

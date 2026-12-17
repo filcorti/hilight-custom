@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Funzioni personalizzate aggiunte in HiLight Custom (Italiano). -->
+<resources>
+
+    <!-- Scheda Live -->
+    <string name="live_effects_count">%1$d effetti</string>
+
+    <!-- Sezioni Impostazioni -->
+    <string name="setup_section_behavior">Comportamento</string>
+    <string name="setup_section_rest">Riposo</string>
+    <string name="setup_section_system">Sistema</string>
+
+    <!-- Promemoria Breathe -->
+    <string name="setup_breathe_reminder_title">Promemoria Notifiche a Schermo Spento</string>
+    <string name="setup_breathe_reminder_body">Emette un delicato impulso di respiro a basso consumo a intervalli regolari finché la notifica non viene letta.</string>
+    <string name="setup_breathe_reminder_toggle">Breathe Reminder</string>
+
+    <!-- Segnali dispositivo personalizzati -->
+    <string name="setup_pocket_guard_title">Pocket Guard (In tasca)</string>
+    <string name="setup_pocket_guard_desc">Blocca i LED se il sensore di prossimità è coperto e il telefono non è poggiato in piano.</string>
+    <string name="setup_dnd_battery_title">Indicatore Batteria all\'attivazione DND</string>
+    <string name="setup_dnd_battery_desc">Mostra per 2 secondi lo stato della batteria quando si attiva il Non Disturbare (DND):\n• &lt; 25%: 2 LED Rossi\n• 25% – 49%: 4 LED Arancioni\n• 50% – 74%: 6 LED Ciano\n• 75% – 100%: 8 LED Verdi</string>
+    <string name="setup_call_effect_mode">Modalità Effetto Chiamate</string>
+
+    <!-- Stato demone e backup -->
+    <string name="setup_daemon_status_title">Stato Demone HiLight</string>
+    <string name="setup_daemon_connected_via">Connesso tramite %1$s</string>
+    <string name="setup_daemon_disconnected">Servizio demone non connesso</string>
+    <string name="setup_daemon_pill_connected">Connesso</string>
+    <string name="setup_daemon_pill_offline">Offline</string>
+
+    <string name="setup_backup_title">Backup e Ripristino</string>
+    <string name="setup_backup_body">Esporta le tue regole app e impostazioni in un file JSON o ripristina un backup precedente.</string>
+    <string name="setup_backup_export">Esporta</string>
+    <string name="setup_backup_import">Importa</string>
+    <string name="setup_backup_saved">Backup salvato con successo!</string>
+    <string name="setup_backup_save_error">Errore salvataggio: %1$s</string>
+    <string name="setup_backup_restored">Configurazione ripristinata!</string>
+    <string name="setup_backup_invalid">File di backup non valido</string>
+    <string name="setup_backup_import_error">Errore importazione: %1$s</string>
+
+    <!-- Accesso e sezioni espandibili -->
+    <string name="setup_access_title">Permessi di Accesso</string>
+    <string name="setup_access_body">Configura i listener di sistema per rilevare le notifiche e le app in esecuzione.</string>
+    <string name="setup_access_notifications">Notifiche</string>
+    <string name="setup_access_notifications_ok">Notifiche ✓</string>
+    <string name="setup_access_usage">Uso App</string>
+    <string name="setup_access_usage_ok">Uso App ✓</string>
+    <string name="setup_renderer_section">Renderer Privilegiato (Root / Shizuku / ADB)</string>
+    <string name="setup_diagnostics_section">Diagnostica LED e Test</string>
+
+    <!-- Controllo aggiornamenti (extra; le chiavi base setup_updates_* sono in strings_setup.xml) -->
+    <string name="setup_updates_version">Versione: v%1$s</string>
+    <string name="setup_updates_prompt">Verifica se è presente una nuova build sul repository.</string>
+    <string name="setup_updates_open_release">Apri Release</string>
+    <string name="setup_updates_retry">Riprova</string>
+    <string name="setup_updates_check_button">Verifica aggiornamenti</string>
+    <string name="setup_updates_ci_button">CI / GitHub Actions</string>
+
+    <!-- Selettore ora -->
+    <string name="action_ok">OK</string>
+    <string name="action_cancel">Annulla</string>
+
+    <!-- Opzioni avanzate regole app -->
+    <string name="rules_advanced_hide">Nascondi opzioni avanzate ▲</string>
+    <string name="rules_advanced_show">Opzioni avanzate (Filtri, Knock, Schermo) ▼</string>
+    <string name="rules_event_all">Tutti</string>
+    <string name="rules_event_messages">Messaggi</string>
+    <string name="rules_event_calls">Chiamate</string>
+    <string name="rules_event_hint">Filtra tra notifiche di chat, chiamate in arrivo o entrambe.</string>
+    <string name="rules_knock_title">Doppia bussata (messaggi a raffica)</string>
+    <string name="rules_knock_hint">Aumenta ritmo ed effetto se arrivano più messaggi consecutivi entro 15 secondi.</string>
+    <string name="rules_keyword_placeholder">es. Bonifico, Codice, Urgente…</string>
+    <string name="rules_keyword_hint">Fai scattare la regola solo se il testo o titolo contiene questa parola.</string>
+
+</resources>

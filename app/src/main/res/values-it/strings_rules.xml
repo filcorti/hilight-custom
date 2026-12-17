@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rules_section_title">Regole per app</string>
+    <string name="rules_intro_apps">Scegli un\'app e cosa deve fare HiLight quando arriva una notifica o mentre è aperta.</string>
+    <string name="rules_intro_messaging">Per le app di messaggistica puoi anche impostare un colore per singolo contatto o chat.</string>
+    <string name="rules_add">Aggiungi regola app</string>
+
+    <string name="rules_card_summary">%1$s · %2$s</string>
+    <string name="rules_random_colour">Colore casuale</string>
+    <string name="rules_trigger_notification_short">su notifica</string>
+    <string name="rules_trigger_foreground_short">mentre aperta</string>
+
+    <string name="rules_last_matched">Ultima corrispondenza %1$s</string>
+    <string name="rules_not_matched_yet">Nessuna corrispondenza</string>
+
+    <string name="rules_badge_groups_too">Anche gruppi</string>
+
+    <string name="rules_picker_title">Scegli un\'app</string>
+    <string name="rules_picker_search">Cerca</string>
+    <string name="rules_any_app">Qualsiasi app</string>
+    <string name="rules_any_app_caption">Regola generica per app senza regola dedicata</string>
+
+    <string name="rules_editor_title_chat">%1$s › %2$s</string>
+    <string name="rules_per_chat_notifications_only">Le regole per chat si attivano solo sulle notifiche.</string>
+    <string name="rules_trigger_notification">Su notifica</string>
+    <string name="rules_trigger_foreground">Mentre aperta</string>
+    <string name="rules_trigger_pair_hint">Ogni app può avere una regola per notifiche e una mentre è aperta.</string>
+    <string name="rules_both_triggers_exist">Questa app ha già entrambe le regole (notifica e mentre aperta).</string>
+    <string name="rules_copy_settings">Copia impostazioni su un\'altra app</string>
+    <string name="rules_random_colour_each_time">Colore casuale ogni volta</string>
+    <string name="rules_chat_is_group">Questa chat è un gruppo, quindi qualsiasi messaggio attiva la regola.</string>
+    <string name="rules_include_groups">Anche quando scrive in un gruppo</string>
+    <string name="rules_include_groups_hint">Se disattivato, solo la sua chat diretta accende questo colore.</string>
+    <string name="rules_keyword_label">Solo se contiene (opzionale)</string>
+    <string name="rules_only_screen_off">Solo a schermo spento</string>
+    <string name="rules_only_face_down">Solo a faccia in giù</string>
+    <string name="rules_time_per_cycle">Durata del ciclo</string>
+    <string name="rules_brightness">Luminosità</string>
+    <string name="rules_test_on_leds">Prova sui LED</string>
+
+    <string name="rules_show_for">Mostra per</string>
+    <string name="rules_allow_one_minute">Consenti fino a 1 minuto</string>
+    <string name="rules_duration_warn_first_title">Più di 30 secondi?</string>
+    <string name="rules_duration_warn_first_body">Ogni notifica di questa app terrebbe accesi i LED per quella durata, aumentando il consumo di batteria.</string>
+    <string name="rules_duration_warn_second_title">Sei sicuro?</string>
+    <string name="rules_duration_warn_second_body">Un\'app con molte notifiche può tenere i LED accesi quasi continuamente. Puoi ridurre il valore in qualsiasi momento.</string>
+
+    <string name="rules_replace_warning">Esiste già una regola per questa app con gli stessi criteri: salvando la sostituirai.</string>
+
+    <string name="rules_match_by_id">Abbinata per ID chat: continua a funzionare anche se la chat viene rinominata.</string>
+    <string name="rules_match_id_dropped">L\'ID salvato verrà rimosso al salvataggio e appreso nuovamente al prossimo messaggio.</string>
+    <string name="rules_match_by_name">Abbinata per nome: rinominare la chat in %1$s può interrompere l\'abbinamento.</string>
+    <string name="rules_relearn_chat">Ri-apprendi questa chat</string>
+    <string name="rules_relearn_hint">Dimentica l\'ID salvato e abbina per nome, acquisendo il nuovo ID al prossimo messaggio.</string>
+
+    <string name="chat_scope_title">Cosa deve coprire questa regola?</string>
+    <string name="chat_scope_whole_app">Tutte le notifiche di %1$s</string>
+    <string name="chat_scope_whole_app_hint">Qualsiasi chat, qualsiasi mittente.</string>
+    <string name="chat_scope_one_chat">Un contatto o una chat</string>
+    <string name="chat_scope_one_chat_hint">Un colore dedicato, scelto tra le chat viste da HiLight.</string>
+
+    <string name="chat_picker_title">Scegli una chat</string>
+    <string name="chat_picker_intro">Quale chat di %1$s deve osservare questa regola.</string>
+    <string name="chat_seen_list_header">Chat viste da HiLight, dalla più recente.</string>
+    <string name="chat_no_chats_yet">Nessuna chat in elenco: HiLight non ha ancora visto messaggi da %1$s.</string>
+    <string name="chat_badge_group">Gruppo</string>
+    <string name="chat_last_message">Ultimo messaggio %1$s</string>
+
+    <string name="chat_learn_next">Apprendi il prossimo messaggio</string>
+    <string name="chat_learn_next_hint">Il modo più affidabile: legge il nome direttamente dalla notifica reale.</string>
+    <string name="chat_pick_contact">Scegli dai contatti</string>
+    <string name="chat_pick_contact_hint">Usa il selettore di sistema senza leggere la rubrica. Se l\'app mostra un nome diverso, la regola potrebbe non scattare.</string>
+
+    <string name="chat_listening">In ascolto</string>
+    <string name="chat_waiting">In attesa del prossimo messaggio da %1$s…</string>
+    <string name="chat_waiting_hint">Apri la chat desiderata e attendi un messaggio.</string>
+    <string name="chat_stop_waiting">Interrompi attesa</string>
+    <string name="chat_captured">Rilevata: %1$s — vuoi usare questa?</string>
+    <string name="chat_captured_has_id">Questa chat ha un ID stabile: rinominarla non interromperà la regola.</string>
+    <string name="chat_captured_no_id">Nessun ID stabile trovato: la regola abbinerà per nome.</string>
+    <string name="chat_use_this">Usa questa chat</string>
+    <string name="chat_wait_another">Attendi un altro</string>
+
+    <string name="chat_not_listening">Non in ascolto</string>
+    <string name="chat_no_access_title">HiLight non può ancora rilevare il prossimo messaggio.</string>
+    <string name="chat_no_access_body">Senza accesso alle notifiche HiLight non riceve alcuna notifica.</string>
+    <string name="chat_open_notification_access">Apri accesso alle notifiche</string>
+
+    <string name="chat_contact_no_name">Il contatto selezionato non aveva un nome leggibile. Prova uno degli altri due metodi.</string>
+    <string name="chat_unusable">Questa chat non ha un nome confrontabile né un ID stabile. Puoi comunque creare una regola per l\'intera app.</string>
+
+    <string name="chat_ago_just_now">proprio ora</string>
+    <string name="chat_ago_over_a_week">oltre una settimana fa</string>
+    <string name="chat_ago_unknown">tempo fa</string>
+
+    <plurals name="chat_ago_minutes">
+        <item quantity="one">%1$d min fa</item>
+        <item quantity="other">%1$d min fa</item>
+    </plurals>
+
+    <plurals name="chat_ago_hours">
+        <item quantity="one">%1$d ora fa</item>
+        <item quantity="other">%1$d ore fa</item>
+    </plurals>
+
+    <string name="chat_ago_yesterday">ieri</string>
+    <plurals name="chat_ago_days">
+        <item quantity="other">%1$d giorni fa</item>
+    </plurals>
+
+    <string name="privacy_section_title">Attività privacy</string>
+    <string name="privacy_intro">Usa HiLight mentre Android segnala che microfono o fotocamera sono attivi.</string>
+    <string name="privacy_default_summary">Predefinito: acceso 10s, pausa 10s, stop dopo 1 minuto o al termine dell\'uso. Puoi personalizzare animazione, colore e tempi.</string>
+    <string name="privacy_add">Aggiungi attività privacy</string>
+    <string name="privacy_add_for_app">Aggiungi attività privacy per questa app</string>
+    <string name="privacy_choose_activity">Scegli un\'attività</string>
+    <string name="privacy_microphone">Microfono</string>
+    <string name="privacy_camera">Fotocamera</string>
+    <string name="privacy_microphone_active">Microfono attivo</string>
+    <string name="privacy_camera_active">Fotocamera attiva</string>
+    <string name="privacy_microphone_hint">Segnala mentre un\'app registra audio.</string>
+    <string name="privacy_camera_hint">Segnala mentre un\'app usa la fotocamera.</string>
+    <string name="privacy_card_summary">%1$s acceso · %2$s pausa</string>
+    <string name="privacy_observation_note">HiLight osserva solo il segnale di stato privacy di Android nel renderer privilegiato. Non accede mai a registrazioni.</string>
+    <string name="privacy_light_time">Durata luce</string>
+    <string name="privacy_allow_long_light">Consenti oltre 30 secondi</string>
+    <string name="privacy_long_warn_first_title">Accendere per più di 30 secondi?</string>
+    <string name="privacy_long_warn_first_body">I LED resteranno accesi per gran parte del minuto di utilizzo. Un periodo più breve con pausa è più sicuro.</string>
+    <string name="privacy_long_warn_second_title">Usare la durata estesa?</string>
+    <string name="privacy_long_warn_second_body">L\'uso continuo prolungato non è stato testato su questo hardware. Il limite massimo di 1 minuto resta attivo.</string>
+    <string name="privacy_cooldown">Tempo di pausa</string>
+    <string name="privacy_cooldown_recommendation">Si consiglia una pausa di 10–20 secondi.</string>
+    <string name="privacy_cooldown_short_warning">Meno di 10 secondi lascia pochissimo riposo ai LED. Si consigliano 10–20 secondi.</string>
+    <string name="privacy_replace_warning">Salvando sostituirai la regola esistente per questa attività e app.</string>
+    <string name="privacy_one_minute_cap">Si ferma subito al termine dell\'uso di fotocamera/microfono, e comunque dopo al massimo 1 minuto continuo.</string>
+</resources>

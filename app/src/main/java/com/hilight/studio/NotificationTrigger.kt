@@ -43,7 +43,7 @@ class NotificationTrigger : NotificationListenerService() {
     private var observationScope: CoroutineScope? = null
     private var signalOwner: String? = null
     private var breatheJob: kotlinx.coroutines.Job? = null
-    private val activeNotifKeys = mutableSetOf<String>()
+    private val activeNotifKeys = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
 
     private val unlockReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -67,7 +67,7 @@ class NotificationTrigger : NotificationListenerService() {
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_SCREEN_OFF)
         }
-        registerReceiver(unlockReceiver, filter)
+        registerReceiver(unlockReceiver, filter, RECEIVER_NOT_EXPORTED)
     }
 
     override fun onListenerConnected() {
@@ -84,7 +84,22 @@ class NotificationTrigger : NotificationListenerService() {
             scope.launch { store.rules.collect { reconcileSignals() } }
             scope.launch {
                 store.enabled.collect { enabled ->
-                    if (!enabled) clearSignals() else reconcileSignals()
+                    if (!enabled) {
+                        stopBreatheReminder()
+                        clearSignals()
+                    } else {
+                        reconcileSignals()
+                    }
+                }
+            }
+            scope.launch {
+                store.breatheReminderEnabled.collect { enabled ->
+                    if (!enabled) stopBreatheReminder() else startBreatheReminderIfEligible()
+                }
+            }
+            scope.launch {
+                store.breatheReminderIntervalSec.collect {
+                    if (breatheJob?.isActive == true) startBreatheReminderIfEligible()
                 }
             }
         }
@@ -127,11 +142,6 @@ class NotificationTrigger : NotificationListenerService() {
         // the catch-all rule every time the watcher restarted.
         if (isOwnStatusNotification(sbn)) return
 
-        activeNotifKeys.add(sbn.key)
-        if (!screenOn() && store.breatheReminderEnabled.value) {
-            startBreatheReminderIfEligible()
-        }
-
         val info = readMessage(sbn)
 
         // Se NON è una chiamata gestita da una nostra regola WhatsApp/app, lascia il comportamento standard delle chiamate di sistema
@@ -157,8 +167,13 @@ class NotificationTrigger : NotificationListenerService() {
         }
 
         val rule = store.ruleForMessage(info) ?: return
-        if (rule.keyword.isNotBlank() && !matchesKeyword(info, rule.keyword)) {
-            return
+
+        // Track only real notifications that matched an enabled user rule for Breathe Reminder.
+        if (!sbn.key.isNullOrEmpty() && !info.isCall) {
+            activeNotifKeys.add(sbn.key)
+            if (!screenOn() && store.breatheReminderEnabled.value) {
+                main.post { startBreatheReminderIfEligible() }
+            }
         }
 
         // These two guards silence the flash, but the rule did match, and the rules screen shows
@@ -178,11 +193,6 @@ class NotificationTrigger : NotificationListenerService() {
         }
         if (store.respectDnd.value && inDoNotDisturb()) {
             Log.i(TAG, "matched ${info.pkg} but suppressed by Do Not Disturb")
-            store.noteRuleFired(rule, info)
-            return
-        }
-        if (store.isScheduledQuietActive()) {
-            Log.i(TAG, "matched ${info.pkg} but suppressed by scheduled quiet hours")
             store.noteRuleFired(rule, info)
             return
         }
@@ -262,41 +272,57 @@ class NotificationTrigger : NotificationListenerService() {
             incomingCalls.remove(sbn.key)
             store.cancelOwnedAlert("notification:${sbn.key}")
             store.cancelOwnedAlert("call:${sbn.key}")
-            if (activeNotifKeys.isEmpty()) stopBreatheReminder()
+            if (activeNotifKeys.isEmpty()) main.post { stopBreatheReminder() }
             reconcileSignals()
         }.onFailure { Log.w(TAG, "could not handle removal", it) }
     }
 
     private fun startBreatheReminderIfEligible() {
+        if (Looper.myLooper() != main.looper) {
+            main.post { startBreatheReminderIfEligible() }
+            return
+        }
         breatheJob?.cancel()
-        if (!store.breatheReminderEnabled.value) return
-        if (store.isScheduledQuietActive()) return
-        if (store.pocketGuardEnabled.value && PocketGuardChecker.isInPocket(this)) return
-        if (activeNotifKeys.isEmpty()) return
-        if (!screenOn()) {
-            val intervalSec = store.breatheReminderIntervalSec.value.coerceAtLeast(5)
-            breatheJob = observationScope?.launch {
-                while (true) {
-                    delay(intervalSec * 1000L)
-                    if (screenOn() || activeNotifKeys.isEmpty()) break
-                    store.showDeviceSignal(
-                        "breathe_reminder",
-                        Ambient(
-                            pattern = Pattern.BREATHE,
-                            color = CalibratedLedColors.EMERALD_GREEN,
-                            speedMs = 1000,
-                            speedMultiplier = 1.0f,
-                            maxBrightness = 0.15f,
-                            brightness = 0.15f
-                        ),
-                        2000
-                    )
+        breatheJob = null
+        if (!store.enabled.value || !store.breatheReminderEnabled.value) return
+        if (activeNotifKeys.isEmpty() || screenOn()) return
+
+        val intervalSec = store.breatheReminderIntervalSec.value.coerceAtLeast(5)
+        breatheJob = observationScope?.launch {
+            while (true) {
+                delay(intervalSec * 1000L)
+                if (screenOn() || activeNotifKeys.isEmpty() ||
+                    !store.enabled.value || !store.breatheReminderEnabled.value
+                ) {
+                    break
                 }
+                if (store.respectDnd.value && inDoNotDisturb()) continue
+                if (store.pocketGuardEnabled.value &&
+                    PocketGuardChecker.isInPocketAsync(this@NotificationTrigger)
+                ) {
+                    continue
+                }
+                store.showDeviceSignal(
+                    "breathe_reminder",
+                    Ambient(
+                        pattern = Pattern.BREATHE,
+                        color = CalibratedLedColors.EMERALD_GREEN,
+                        speedMs = 1000,
+                        speedMultiplier = 1.0f,
+                        maxBrightness = 0.15f,
+                        brightness = 0.15f
+                    ),
+                    2000
+                )
             }
         }
     }
 
     private fun stopBreatheReminder() {
+        if (Looper.myLooper() != main.looper) {
+            main.post { stopBreatheReminder() }
+            return
+        }
         breatheJob?.cancel()
         breatheJob = null
         store.cancelOwnedAlert("breathe_reminder")
@@ -309,6 +335,8 @@ class NotificationTrigger : NotificationListenerService() {
      */
     override fun onListenerDisconnected() {
         synchronized(handled) { handled.clear() }
+        activeNotifKeys.clear()
+        stopBreatheReminder()
         connected = false
         observationScope?.cancel()
         observationScope = null
@@ -389,7 +417,7 @@ class NotificationTrigger : NotificationListenerService() {
         if (signalOwner != owner) signalOwner?.let(store::cancelOwnedAlert)
         signalOwner = owner
         if (owner != null) {
-            store.showDeviceSignal(owner, Ambient(pattern = Pattern.PULSE, color = settings.callColor, speedMs = 1000), 2500)
+            store.showDeviceSignal(owner, callSignalLook(settings), 2500)
         }
 
         scheduleTick()
@@ -414,19 +442,6 @@ class NotificationTrigger : NotificationListenerService() {
                     it == INTERRUPTION_FILTER_ALARMS ||
                     it == INTERRUPTION_FILTER_NONE
         }
-
-    private fun matchesKeyword(info: MessageInfo, keyword: String): Boolean {
-        val haystack = buildString {
-            append(info.title.orEmpty())
-            append(' ')
-            append(info.text.orEmpty())
-            append(' ')
-            append(info.sender.orEmpty())
-            append(' ')
-            append(info.conversationTitle.orEmpty())
-        }
-        return haystack.contains(keyword.trim(), ignoreCase = true)
-    }
 
     private fun screenOn(): Boolean =
         getSystemService(PowerManager::class.java)?.isInteractive ?: true

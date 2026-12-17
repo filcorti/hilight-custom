@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shizuku_recovery_setting">Avvisa quando Shizuku si ferma</string>
+    <string name="shizuku_recovery_help">Mostra una notifica se il renderer Shizuku precedentemente connesso non è più disponibile, anche dopo un riavvio. Richiede il permesso notifiche.</string>
+    <string name="shizuku_recovery_channel">Connessione Shizuku</string>
+    <string name="shizuku_recovery_title">HiLight richiede Shizuku</string>
+    <string name="shizuku_recovery_body">Shizuku non è disponibile per HiLight. Apri Impostazioni per avviarlo o ricollegarlo.</string>
+</resources>

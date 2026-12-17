@@ -1,10 +1,13 @@
 package com.hilight.studio
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Bundle
-import androidx.annotation.StringRes
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -13,31 +16,22 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Surface
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.DisplaySettings
 import androidx.compose.material.icons.rounded.Lightbulb
-import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -55,13 +49,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -71,6 +65,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
+
+    private val requestNotificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { /* handled reactively */ }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -87,9 +84,9 @@ class MainActivity : ComponentActivity() {
 
     /** Without this the app's own notifications are dropped, including the Setup self test. */
     private fun requestNotificationPermissionIfNeeded() {
-        val perm = android.Manifest.permission.POST_NOTIFICATIONS
-        if (checkSelfPermission(perm) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(perm), 1)
+        val perm = Manifest.permission.POST_NOTIFICATIONS
+        if (checkSelfPermission(perm) != PackageManager.PERMISSION_GRANTED) {
+            requestNotificationPermission.launch(perm)
         }
     }
 
@@ -125,6 +122,11 @@ private fun App(store: Store, startInSetup: Boolean = false) {
     val haptics = LocalHapticFeedback.current
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
+    // Independent scroll state per tab so switching tabs preserves scroll position.
+    val liveScrollState = rememberScrollState()
+    val appsListState = rememberLazyListState()
+    val setupScrollState = rememberScrollState()
+
     // Tied to the lifecycle, not just the composition: a plain LaunchedEffect keeps its coroutine
     // running once the activity stops, so this polled the helper over binder and file I/O every 1.5s
     // in the background, for a screen nobody was looking at.
@@ -147,7 +149,7 @@ private fun App(store: Store, startInSetup: Boolean = false) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Image(
                             painter = painterResource(R.drawable.hilight_logo),
-                            contentDescription = "HiLight Studio logo",
+                            contentDescription = stringResource(R.string.app_name),
                             modifier = Modifier.size(32.dp),
                         )
                         Spacer(Modifier.width(8.dp))
@@ -215,18 +217,26 @@ private fun App(store: Store, startInSetup: Boolean = false) {
             label = "tab",
             modifier = Modifier.padding(pad),
         ) { current ->
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(bottom = 16.dp),
-            ) {
-                when (current) {
-                    Tab.LIVE -> LiveScreen(store)
-                    Tab.APPS -> AppRulesScreen(store)
-                    Tab.SETUP -> SetupScreen(store)
+            when (current) {
+                Tab.LIVE -> Column(
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(liveScrollState)
+                        .padding(bottom = 16.dp),
+                ) {
+                    LiveScreen(store)
+                    Spacer(Modifier.height(28.dp))
                 }
-                Spacer(Modifier.height(28.dp))
+                Tab.APPS -> AppRulesScreen(store, listState = appsListState)
+                Tab.SETUP -> Column(
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(setupScrollState)
+                        .padding(bottom = 16.dp),
+                ) {
+                    SetupScreen(store)
+                    Spacer(Modifier.height(28.dp))
+                }
             }
         }
     }

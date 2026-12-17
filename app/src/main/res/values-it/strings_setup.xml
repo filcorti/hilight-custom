@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_auto_off_title">Spegnimento automatico</string>
+    <string name="setup_auto_off_body">L\'effetto continuo si spegne dopo questo tempo. Le regole app continuano a funzionare.</string>
+    <string name="setup_auto_off_protection">La protezione hardware è sempre attiva: la luminosità si attenua dopo 10s continui e i LED si fermano se usati per oltre metà degli ultimi 10 minuti.</string>
+    <string name="setup_stay_on_for">Rimani acceso per</string>
+
+    <string name="setup_allow_five_minutes">Consenti fino a 5 minuti</string>
+    <string name="setup_warn_long_title">Più di 30 secondi?</string>
+    <string name="setup_warn_long_body">I LED consumano batteria mentre sono accesi e HiLight di serie lampeggia solo brevemente.</string>
+    <string name="setup_warn_long_confirm_title">Sei sicuro?</string>
+    <string name="setup_warn_long_confirm_body">Fino a 5 minuti continui incidono sulla batteria e le animazioni si congelano se il telefono va in sospensione. Puoi ridurre questo limite in ogni momento.</string>
+
+    <string name="setup_glow_conditions_title">Quando HiLight può accendersi</string>
+    <string name="setup_pause_conditions_title">Quando mettere in pausa HiLight</string>
+    <string name="setup_screen_off_only">Solo a schermo spento</string>
+    <string name="setup_face_down_only">Solo a faccia in giù</string>
+    <string name="setup_quiet_from">Dalle %1$s</string>
+    <string name="setup_quiet_until">Alle %1$s</string>
+    <string name="setup_quiet_dim">Attenua invece di spegnere</string>
+    <string name="setup_dim_to">Attenua a</string>
+    <string name="setup_respect_dnd">Rispetta Non Disturbare</string>
+    <string name="setup_pause_saver">Pausa con Risparmio energetico</string>
+    <string name="setup_pause_low_battery">Pausa con batteria scarica</string>
+    <string name="setup_pause_below">Pausa sotto</string>
+    <string name="setup_battery_note">Ignorato durante la ricarica. Il Risparmio energetico mette comunque in pausa.</string>
+
+    <string name="setup_percent">%1$d%%</string>
+
+    <string name="setup_privileged_title">Accesso privilegiato</string>
+    <string name="setup_privileged_body">Il renderer richiede privilegi shell-UID. Scegli come avviarlo.</string>
+    <string name="setup_transport_auto_note">Preferisce Shizuku, ripiega su ADB.</string>
+
+    <string name="shizuku_state_connected">connesso</string>
+    <string name="shizuku_state_connecting">connessione…</string>
+    <string name="shizuku_state_needs_permission">da approvare</string>
+    <string name="shizuku_state_not_running">non in esecuzione</string>
+    <string name="shizuku_state_not_installed">non installato</string>
+    <string name="shizuku_state_failed">errore</string>
+    <string name="shizuku_reattach_note">Dopo un riavvio di Shizuku (o del telefono), riapri questa app una volta per ricollegare.</string>
+    <string name="shizuku_not_installed_body">Nessun computer richiesto — avvialo tramite Debug wireless.</string>
+    <string name="shizuku_get">Scarica Shizuku</string>
+    <string name="shizuku_not_running_body">Avvialo tramite Debug wireless. Va riavviato dopo ogni reboot.</string>
+    <string name="shizuku_open">Apri Shizuku</string>
+    <string name="shizuku_check_again">Controlla di nuovo</string>
+    <string name="shizuku_needs_permission_body">In esecuzione. Approva questa app per usarlo.</string>
+    <string name="shizuku_request_access">Richiedi accesso</string>
+    <string name="shizuku_connected_body">Renderer in esecuzione nel processo shell-UID di Shizuku.</string>
+    <string name="shizuku_disconnect">Disconnetti</string>
+    <string name="shizuku_error_dead_binder">il servizio ha restituito un binder terminato</string>
+    <string name="shizuku_error_too_old">Shizuku è troppo vecchio; serve v12 o successiva</string>
+    <string name="shizuku_error_renderer_incompatible">Il renderer non corrisponde a questa app. Riavvia Shizuku e riprova.</string>
+    <string name="shizuku_unreachable">Impossibile raggiungere Shizuku.</string>
+    <string name="shizuku_retry">Riprova</string>
+    <string name="setup_no_browser">Nessun browser disponibile</string>
+
+    <string name="adb_title">ADB</string>
+    <string name="adb_body">Esegui il comando copiato con il telefono collegato. Nessun file da inviare. Ripeti dopo un riavvio.</string>
+    <string name="adb_shells_note">Funziona su macOS, Linux e PowerShell. Nel Prompt dei comandi di Windows usa la versione cmd.exe.</string>
+    <string name="adb_copy">Copia</string>
+    <string name="adb_copy_cmd">Copia per cmd.exe</string>
+    <string name="adb_copied">Comando copiato</string>
+    <string name="adb_copied_cmd">Versione cmd.exe copiata</string>
+    <string name="adb_verify_note">Il comando normalmente non stampa nulla perché il demone gira in background.</string>
+    <string name="adb_send">Invia al computer</string>
+    <string name="adb_share_title">Invia comando</string>
+
+    <string name="setup_notif_title">Accesso alle notifiche</string>
+    <string name="setup_state_granted">concesso</string>
+    <string name="setup_state_needed">necessario</string>
+    <string name="setup_notif_body">Permette alle regole di sapere quale app ha inviato una notifica.</string>
+    <string name="setup_open_notif_access">Apri accesso alle notifiche</string>
+    <string name="setup_inspector_body">Mostra cosa legge HiLight da ogni notifica. Nessun testo di messaggio.</string>
+    <string name="setup_inspector_button">Ispettore notifiche</string>
+
+    <string name="setup_chats_none">Nessuna chat memorizzata. Le chat appaiono qui così non devi digitare i nomi.</string>
+    <string name="setup_chats_remembered">%1$d chat memorizzate su questo dispositivo. Le regole esistenti restano valide se le cancelli.</string>
+    <string name="setup_forget_chats_button">Dimentica chat memorizzate</string>
+    <string name="setup_forget_chats_title">Dimenticare le chat memorizzate?</string>
+    <string name="setup_forget_chats_body">La lista suggerita dal selettore verrà svuotata. Le regole già create continuano a funzionare.</string>
+    <string name="setup_forget_chats_confirm">Dimentica</string>
+    <string name="setup_forget_chats_dismiss">Mantieni</string>
+
+    <string name="setup_usage_title">Accesso ai dati di utilizzo</string>
+    <string name="setup_state_optional">opzionale</string>
+    <string name="setup_usage_body">Necessario solo per le regole \"mentre aperta\".</string>
+    <string name="setup_open_usage_access">Apri accesso utilizzo</string>
+
+    <string name="setup_appearance_title">Aspetto</string>
+    <string name="setup_wallpaper_colours">Colori dallo sfondo</string>
+
+    <string name="setup_updates_title">Aggiornamenti</string>
+    <string name="setup_updates_installed">Installata %1$s</string>
+    <string name="setup_updates_body">Verifica su GitHub la presenza di una nuova release.</string>
+    <string name="setup_updates_check">Verifica aggiornamenti</string>
+    <string name="setup_updates_checking">Verifica in corso…</string>
+    <string name="setup_updates_available">Nuova versione disponibile: %1$s</string>
+    <string name="setup_updates_view_release">Apri release</string>
+    <string name="setup_updates_check_again">Controlla di nuovo</string>
+    <string name="setup_updates_current">L\'app è aggiornata all\'ultima versione</string>
+    <string name="setup_updates_none">Nessuna release pubblicata sul repository remoto</string>
+    <string name="setup_updates_failed">Impossibile connettersi a GitHub</string>
+
+    <string name="setup_test_title">Test completo</string>
+    <string name="setup_test_body">Invia una notifica da questa app. Aggiungi prima una regola per HiLight Studio.</string>
+    <string name="setup_test_button">Invia notifica di test</string>
+    <string name="setup_test_delay_button">Invia tra 5 secondi</string>
+    <string name="setup_test_countdown">Invio tra %1$ds…</string>
+    <string name="setup_test_blocked_hilight_off">HiLight è spento. Accendilo prima di inviare una notifica di test.</string>
+    <string name="setup_selftest_channel">Test automatico</string>
+    <string name="setup_selftest_title">Test HiLight</string>
+    <string name="setup_selftest_body">Se esiste una regola per questa app, i LED si sono appena accesi</string>
+
+    <string name="setup_led_diagnostics_title">Diagnostica LED</string>
+    <string name="setup_led_diagnostics_body">Copia i dati del renderer e della sessione per segnalazioni bug. Esclude contenuti notifiche, pacchetti, account, seriale, Android ID e logcat.</string>
+    <string name="setup_led_diagnostics_copy">Copia diagnostica LED</string>
+    <string name="setup_led_diagnostics_copied">Diagnostica LED copiata</string>
+    <string name="setup_led_cleanup_retry">Riprova pulizia LED</string>
+    <string name="setup_led_cleanup_retry_pending">Pulizia in corso…</string>
+    <string name="setup_led_cleanup_retry_body">Invia tre passaggi di spegnimento nero. Disponibile solo con HiLight spento e renderer inattivo.</string>
+    <string name="setup_led_cleanup_renderer_unavailable">Riconnetti Shizuku, riavvia l\'helper ADB o avvia il renderer root per abilitare la pulizia.</string>
+
+    <string name="setup_priority_title">Priorità sessione</string>
+    <string name="setup_priority_body">Alza se gli effetti di sistema interrompono i tuoi; abbassa per lasciare precedenza al sistema.</string>
+    <string name="setup_priority_label">Priorità</string>
+
+    <string name="setup_root_title">Accesso privilegiato</string>
+    <string name="setup_root_available">Root disponibile</string>
+    <string name="setup_root_active">Root attivo</string>
+    <string name="setup_root_available_body">Root rilevato. Attiva HiLight e approva la richiesta dal tuo gestore root.</string>
+    <string name="setup_root_requesting_body">In attesa dell\'approvazione dal gestore root.</string>
+    <string name="setup_root_starting_body">Avvio del renderer HiLight con permessi root.</string>
+    <string name="setup_root_active_body">HiLight sta usando direttamente il root. Non serve Shizuku né ADB.</string>
+    <string name="setup_root_error_body">Impossibile avviare con root. Puoi riprovare o scegliere un altro metodo.</string>
+    <string name="setup_root_retry">Riprova root</string>
+</resources>

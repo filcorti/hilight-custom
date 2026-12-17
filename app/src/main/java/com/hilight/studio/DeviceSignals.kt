@@ -32,6 +32,12 @@ internal fun chargingSignalLook(settings: DeviceSignalSettings, percent: Int): A
     speedMs = 600,
 )
 
+internal fun callSignalLook(settings: DeviceSignalSettings): Ambient = Ambient(
+    pattern = settings.callPattern,
+    color = settings.callColor,
+    speedMs = 800,
+)
+
 internal fun dndWasActivated(previous: Int?, current: Int): Boolean =
     previous == NotificationManager.INTERRUPTION_FILTER_ALL && current in listOf(
         NotificationManager.INTERRUPTION_FILTER_PRIORITY,
@@ -170,12 +176,6 @@ class DeviceSignals(
         )
     }
 
-    fun onCallSignal() {
-        if (masterEnabled && settings.value.callsEnabled) {
-            show(OWNER_CALL, Ambient(pattern = settings.value.callPattern, color = settings.value.callColor, speedMs = 800), SIGNAL_DURATION_MS)
-        }
-    }
-
     private fun syncBatteryRegistration() {
         val shouldRegister = masterEnabled && settings.value.chargingEnabled
         if (shouldRegister && !registered) {
@@ -205,6 +205,5 @@ class DeviceSignals(
         const val OWNER_CALL = "device-signal:call"
         const val SIGNAL_DURATION_MS = 2000
         private const val CHARGING_INTERVAL_MS = 15_000L
-        private const val FACE_DOWN_COOLDOWN_MS = 25_000L
     }
 }
