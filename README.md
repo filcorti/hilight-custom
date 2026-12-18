@@ -12,8 +12,25 @@ Fork personalizzato di **HiLight Studio** per controllare la barra a otto LED Hi
 > **HiLight Custom** è sperimentale e supporta esclusivamente **Pixel 11 Pro**, **Pixel 11 Pro XL** e **Pixel 11 Pro Fold** con **Android 17 (API 37)**. Non è affiliato né approvato da Google.
 
 <p align="center">
-  <img src="docs/media/screen-live.png" alt="Scheda Live di HiLight Custom su Pixel 11 Pro XL" width="420">
+  <img src="docs/media/screen-live.png" alt="Scheda Live di HiLight Custom" width="320">
 </p>
+
+## Screenshot
+
+<table>
+<tr>
+<td width="25%"><img src="docs/media/screen-apps.png" alt="Scheda App con regole per app, badge parola chiave e anteprima LED"></td>
+<td width="25%"><img src="docs/media/screen-editor.png" alt="Editor regola con selettore pattern Material 3 e selettore colore"></td>
+<td width="25%"><img src="docs/media/screen-setup.png" alt="Impostazioni Comportamento con Spegnimento automatico e Breathe Reminder"></td>
+<td width="25%"><img src="docs/media/screen-setup-rest.png" alt="Impostazioni Riposo con Ore di silenzio, DND e limiti batteria"></td>
+</tr>
+<tr>
+<td align="center"><sub><b>Regole App</b></sub></td>
+<td align="center"><sub><b>Editor Regola</b></sub></td>
+<td align="center"><sub><b>Comportamento</b></sub></td>
+<td align="center"><sub><b>Riposo &amp; Pause</b></sub></td>
+</tr>
+</table>
 
 ---
 
