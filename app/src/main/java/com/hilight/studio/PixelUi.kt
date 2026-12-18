@@ -29,12 +29,9 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -129,10 +126,14 @@ fun PixelCard(
 fun SectionTitle(text: String, trailing: (@Composable () -> Unit)? = null) {
     Row(
         Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold))
+        Text(
+            text,
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+            modifier = Modifier.weight(1f),
+        )
         trailing?.invoke()
     }
 }
@@ -168,7 +169,14 @@ fun LivePill(text: String, ok: Boolean, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(7.dp),
     ) {
         BreathingDot(fg, animate = ok)
-        Text(text, style = MaterialTheme.typography.labelLarge, color = fg)
+        Text(
+            text,
+            style = MaterialTheme.typography.labelLarge,
+            color = fg,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -465,6 +473,7 @@ fun <T> SegmentedSelector(
                     onSelect(option)
                 },
                 shape = SegmentedButtonDefaults.itemShape(index = i, count = options.size),
+                icon = {},
                 label = {
                     Text(
                         label(option),
@@ -507,15 +516,6 @@ fun <T> ChipSelector(
                     if (!isSelected) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     onSelect(option)
                 },
-                leadingIcon = if (isSelected) {
-                    {
-                        Icon(
-                            Icons.Rounded.Check,
-                            contentDescription = null,
-                            modifier = Modifier.size(FilterChipDefaults.IconSize),
-                        )
-                    }
-                } else null,
                 label = {
                     Text(
                         label(option),

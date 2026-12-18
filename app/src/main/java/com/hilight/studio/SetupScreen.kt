@@ -59,6 +59,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -180,10 +181,16 @@ fun SetupSectionSelector(
                 ),
                 onClick = { onSectionSelected(section) },
                 selected = selectedSection == section,
-                icon = {
-                    SegmentedButtonDefaults.Icon(active = selectedSection == section)
+                icon = {},
+                label = {
+                    Text(
+                        stringResource(section.titleRes),
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 },
-                label = { Text(stringResource(section.titleRes), style = MaterialTheme.typography.labelLarge) }
             )
         }
     }
@@ -410,12 +417,8 @@ fun SetupScreen(store: Store) {
                     }
 
                     PixelCard {
-                        SectionTitle(
-                            stringResource(R.string.setup_glow_conditions_title),
-                            trailing = {
-                                glowSuppression?.let { LivePill(stringResource(it.shortRes), ok = false) }
-                            },
-                        )
+                        SectionTitle(stringResource(R.string.setup_glow_conditions_title))
+                        glowSuppression?.let { LivePill(stringResource(it.shortRes), ok = false) }
                         ToggleRow(stringResource(R.string.setup_screen_off_only), screenOffOnly) {
                             store.setScreenOffOnly(it)
                         }
@@ -469,12 +472,8 @@ fun SetupScreen(store: Store) {
                 SetupSection.REST -> {
                     // TAB 2: Riposo & Batteria
                     PixelCard {
-                        SectionTitle(
-                            stringResource(R.string.setup_pause_conditions_title),
-                            trailing = {
-                                pauseSuppression?.let { LivePill(stringResource(it.shortRes), ok = false) }
-                            },
-                        )
+                        SectionTitle(stringResource(R.string.setup_pause_conditions_title))
+                        pauseSuppression?.let { LivePill(stringResource(it.shortRes), ok = false) }
                         ToggleRow(stringResource(R.string.suppression_quiet_hours), quietEnabled) {
                             store.setQuietHours(it)
                         }

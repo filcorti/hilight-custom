@@ -2,6 +2,11 @@
 
 All notable changes to HiLight Custom / HiLight Studio are documented here.
 
+## [1.1.4] - 2026-12-18
+
+- Removed selection checkmarks from segmented selectors (*Tutti / Messaggi / Chiamate*, *Comportamento / Riposo / Sistema*) and pattern `ChipSelector` chips so Italian labels no longer truncate.
+- Fixed `LivePill` wrapping vertically next to long Setup section titles (*Quando HiLight può accendersi* / *Quando mettere in pausa HiLight*) by placing suppression pills on their own horizontal row with single-line text.
+
 ## [1.1.3] - 2026-12-18
 
 - Replaced cramped `SegmentedSelector` pattern rows in the App Rule editor (6 patterns) and Incoming Call signal settings (5 patterns) with a Material 3 `FlowRow` `ChipSelector` so labels never wrap mid-word.
