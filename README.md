@@ -1,229 +1,198 @@
 <img src="docs/media/hilight-studio-logo.png" alt="HiLight Studio logo" width="112" align="right">
 
-# HiLight Studio
+# HiLight Custom
 
-Control the eight-LED HiLight array on Pixel 11 Pro devices.
+Fork personalizzato di **HiLight Studio** per controllare la barra a otto LED HiLight sui dispositivi **Pixel 11 Pro**.
 
-[![Android checks](https://github.com/DhananjayBhosale/hilight-studio/actions/workflows/android.yml/badge.svg)](https://github.com/DhananjayBhosale/hilight-studio/actions/workflows/android.yml)
-[![Latest release](https://img.shields.io/github/v/release/DhananjayBhosale/hilight-studio?include_prereleases&label=release)](https://github.com/DhananjayBhosale/hilight-studio/releases)
+[![Android checks](https://github.com/filcorti/hilight-custom/actions/workflows/android.yml/badge.svg)](https://github.com/filcorti/hilight-custom/actions/workflows/android.yml)
+[![Latest release](https://img.shields.io/github/v/release/filcorti/hilight-custom?include_prereleases&label=release)](https://github.com/filcorti/hilight-custom/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2f81f7.svg)](LICENSE)
 
-<h2><strong>Now available on the Play Store. <a href="https://groups.google.com/g/apps-beta-testing-dhananjaytech">Join this group first</a> and then <a href="https://play.google.com/apps/testing/com.highlight.studio">download the app from the Play Store</a>.</strong></h2>
-
 > [!IMPORTANT]
-> HiLight Studio is experimental and supports only the Pixel 11 Pro, Pixel 11 Pro XL, and Pixel 11 Pro Fold on Android 17 (API 37). It is not affiliated with or endorsed by Google.
+> **HiLight Custom** è sperimentale e supporta esclusivamente **Pixel 11 Pro**, **Pixel 11 Pro XL** e **Pixel 11 Pro Fold** con **Android 17 (API 37)**. Non è affiliato né approvato da Google.
 
 <p align="center">
-  <img src="docs/media/screen-live.png" alt="Live tab controlling the HiLight array on a Pixel 11 Pro XL" width="420">
+  <img src="docs/media/screen-live.png" alt="Scheda Live di HiLight Custom su Pixel 11 Pro XL" width="420">
 </p>
 
-## Features
+---
 
-- Solid colours and animated patterns across all eight LEDs
-- Per-app rules for foreground use and notifications
-- Optional global or per-notification **face-down only** rules, with a first-use caution and live
-  position status
-- Customisable microphone and camera activity rules, with any built-in animation and colour, for any
-  app or one selected app
-- Per-contact rules: a colour for one person or one chat, picked from the chats HiLight has seen
-- Saved presets with import and export
-- Wallpaper-derived colours and a Quick Settings tile
-- Quiet hours, Do Not Disturb, Battery Saver, and low-battery controls
-- English and Japanese, selectable per app from Android's own language settings
-- Automatic root access when available, with Shizuku and ADB as fallbacks
-- Privacy-safe renderer diagnostics and a manual black-only LED cleanup retry
-- Manual update checks against the project's GitHub releases
+## Panoramica delle funzioni
 
-## Screenshots
+L'interfaccia Material 3 Expressive è organizzata in **3 schede principali** (**Live**, **App**, **Impostazioni**) pensate per gestire rapidamente notifiche, segnali di sistema e sicurezza hardware, con pieno supporto per **Italiano**, **Inglese** e **Giapponese** (selezionabili anche per singola app dalle impostazioni lingua di Android).
 
-<table>
-<tr>
-<td width="33%"><img src="docs/media/screen-style.png" alt="Style tab with presets, patterns, and colour controls"></td>
-<td width="33%"><img src="docs/media/screen-apps.png" alt="Apps tab with per-app rules"></td>
-<td width="33%"><img src="docs/media/screen-setup.png" alt="Setup tab with access and safety controls"></td>
-</tr>
-<tr>
-<td align="center"><sub><b>Style</b></sub></td>
-<td align="center"><sub><b>Apps</b></sub></td>
-<td align="center"><sub><b>Setup</b></sub></td>
-</tr>
-</table>
+---
 
-## Install
+### 1. Scheda **Live** & Quick Settings Tile
 
-### Google Play closed test
+- **Anteprima interattiva in tempo reale**: mostra il modello del telefono e la barra a 8 LED animata dallo stesso motore [Renderer.java](core/src/com/hilight/core/Renderer.java) usato sui LED fisici, garantendo fedeltà matematica tra anteprima e hardware.
+- **Interruttore generale On/Off**: prende o rilascia il controllo della barra LED al sistema, con spiegazione chiara quando un'impostazione sta mettendo in pausa i LED (Ore di silenzio, Batteria scarica, Risparmio energetico, Schermo acceso, A faccia in giù).
+- **Stato protezioni hardware live**: mostra il countdown di spegnimento automatico, la percentuale di duty cycle utilizzata negli ultimi 10 minuti, il PID del renderer e lo stato della sessione.
+- **Prova rapida effetti (5 pattern)**: lancia un test di 4 secondi direttamente sui LED fisici scegliendo tra **Lampeggio**, **Inseguimento**, **Arcobaleno**, **Barra (Meter)** e **Fuoco**.
+- **Riepilogo regole app**: vista immediata delle regole configurate e di quante sono attive.
+- **Quick Settings Tile**: riquadro rapido nella tendina di Android per attivare/disattivare HiLight senza aprire l'app (pressione prolungata per aprire direttamente l'app).
 
-1. [Join the tester Google Group](https://groups.google.com/g/apps-beta-testing-dhananjaytech) with the Google account used on your supported Pixel.
-2. [Open the Play testing page](https://play.google.com/apps/testing/com.highlight.studio), opt in, and install Highlight Studio from Google Play.
+---
 
-The Play edition installs separately from the experimental GitHub build and starts with its own settings.
+### 2. Scheda **App** (Regole per app, chat, contatti e parole chiave)
 
-### GitHub experimental APK
+- **Regole per singola app o "Qualsiasi app"**:
+  - **Su notifica**: attiva un effetto luminoso all'arrivo di una notifica.
+  - **Mentre aperta (Foreground)**: mantiene un effetto finché l'app scelta resta in primo piano (il monitoraggio si sospende automaticamente a schermo spento per risparmiare batteria).
+  - **Regola generica "Qualsiasi app"** con elenco personalizzabile di **app escluse**.
+  - **Colore automatico dall'icona**: alla creazione di una nuova regola viene estratto automaticamente il colore dominante dall'icona dell'app.
+- **Regole per singolo contatto o chat**:
+  - Dedica un colore ed effetto specifico a una persona o chat (WhatsApp, Telegram, Discord, ecc.).
+  - Tre modalità di selezione senza chiedere il permesso Contatti: scelta dalle **chat viste di recente**, **Apprendi il prossimo messaggio** oppure **selettore contatti di sistema**.
+  - **Abbinamento con ID chat stabile**: continua a funzionare anche se la chat viene rinominata (con opzione *Ri-apprendi questa chat* in caso di cambio ID).
+  - Opzione **Anche quando scrive in un gruppo** per distinguere le chat dirette dai messaggi nei gruppi.
+- **Personalizzazione visiva completa**:
+  - **Selettore pattern Material 3 (`ChipSelector`)**: *Lampeggio*, *Inseguimento*, *Arcobaleno*, *Barra*, *Fuoco*, *Fisso* (oltre al supporto ai preset salvati).
+  - **Color Picker avanzato**: colori calibrati rapidi, slider Tonalità/Saturazione/Intensità, **Colore casuale ogni volta** e codice **HEX** con copia/incolla.
+  - **Durata personalizzabile** (da 2s a 30s, estendibile fino a 1 minuto con doppia conferma) e tasto **Prova sui LED** direttamente nell'editor.
+  - **Copia impostazioni su un'altra app** e indicatore **Ultima corrispondenza** su ogni card.
+- **Opzioni avanzate per notifiche**:
+  - **Filtro tipo evento**: scegli tra **Tutti**, **Solo Messaggi** o **Solo Chiamate** (rileva notifiche di chiamata `CallStyle` / `CATEGORY_CALL`).
+  - **Doppia bussata (Double Knock)**: se arrivano più messaggi consecutivi dalla stessa chat entro **15 secondi**, l'effetto scala automaticamente per attirare l'attenzione (2° messaggio → *Battito* rapido; 3°+ messaggio → *Rimbalzo* dinamico).
+  - **Filtro parola chiave**: attiva la regola solo se titolo, testo o mittente contengono una parola specifica (es. *Urgente*, *Bonifico*, *OTP*). È possibile creare più regole con parole chiave diverse per la stessa app senza sovrascriverle.
+  - **Ignora notifiche silenziose**, **Solo a schermo spento** e **Solo a faccia in giù** configurabili per singola regola.
 
-For manual installation, use ADB. Play Protect may block direct installs from a browser or file manager because the app uses notification access for LED alerts.
+---
 
-1. Download the signed APK from the [latest GitHub prerelease](https://github.com/DhananjayBhosale/hilight-studio/releases) to your computer.
-2. Connect a supported Pixel with USB debugging enabled and approve the computer on the phone.
-3. From the folder containing the APK, run:
+### 3. Scheda **Impostazioni** (Comportamento, Riposo, Sistema)
 
-```bash
-adb install -r HiLight-Studio-v1.0.12-experimental-signed.apk
-```
+#### Comportamento
+- **Spegnimento automatico**: limite di durata per gli effetti continui (default 30s, estendibile fino a 5 minuti con doppia conferma).
+- **Breathe Reminder (Promemoria notifiche a schermo spento)**: emette un delicato impulso *Respiro* verde a basso consumo (15% luminosità) ogni **15s / 30s / 60s** finché restano notifiche non lette che hanno attivato una regola utente. Si interrompe subito all'accensione dello schermo o alla rimozione della notifica e rispetta DND, Ore di silenzio e Pocket Guard.
+- **Condizioni di accensione**:
+  - **Solo a schermo spento** (globale).
+  - **Solo a faccia in giù** (globale) con avviso di primo utilizzo e stato del sensore in tempo reale.
+- **Aspetto**: supporto **Material You (Colori dallo sfondo)**.
 
-If you previously installed v1.0.3 or an older debug-signed build, uninstall it once before installing a permanently signed release because the signing certificates are different:
+#### Riposo & Segnali dispositivo
+- **Ore di silenzio (unificate)**:
+  - Programmazione giornaliera oppure **per singolo giorno della settimana** (supporta fasce notturne a cavallo della mezzanotte) con selettore orario Material 3.
+  - Opzione **Attenua invece di spegnere** (riduce la luminosità tra 2% e 40% invece di spegnere i LED).
+- **Protezioni energetiche e DND**:
+  - **Rispetta Non Disturbare (DND)**.
+  - **Pausa con Risparmio energetico** di Android.
+  - **Pausa con batteria scarica** sotto una soglia personalizzabile (ignorata durante la ricarica).
+- **Pocket Guard (In tasca)**:
+  - Usa **sensore di prossimità + accelerometro** in modo non bloccante per bloccare i LED quando il telefono è in tasca o in borsa, evitando falsi positivi quando il telefono è appoggiato in piano a faccia in giù su un tavolo.
+- **Indicatore di ricarica**:
+  - Mentre è collegato al caricabatterie, lampeggia per 2 secondi ogni 15 secondi nel colore di ricarica; raggiunta la percentuale configurata (1%–100%), mostra luce fissa nel colore di carica completa.
+- **Indicatore Batteria all'attivazione DND**:
+  - Quando si attiva **Non Disturbare** (incluso *Capovolgi per non disturbare*), mostra per 2 secondi lo stato della batteria sugli 8 LED (anche se *Rispetta DND* è attivo):
+    - `< 25%`: **2 LED Rossi**
+    - `25% – 49%`: **4 LED Arancioni**
+    - `50% – 74%`: **6 LED Ciano**
+    - `75% – 100%`: **8 LED Verdi**
+- **Segnale chiamata in arrivo**:
+  - Colore e animazione personalizzabili (*Lampeggio*, *Inseguimento*, *Arcobaleno*, *Barra*, *Fuoco*) per le chiamate in arrivo segnalate da Android.
 
-```bash
-adb uninstall com.hilight.studio
-adb install HiLight-Studio-v1.0.12-experimental-signed.apk
-```
+#### Sistema & Manutenzione
+- **Stato Demone HiLight**: stato live della connessione (`Connesso` / `Offline`) e trasporto attivo.
+- **Backup e Ripristino JSON**: esporta e reimporta tutte le regole app e le impostazioni su file JSON tramite il selettore file di Android.
+- **Permessi di accesso & Ispettore notifiche**:
+  - Collegamenti rapidi con stato live per **Accesso alle notifiche** e **Accesso ai dati di utilizzo**.
+  - **Ispettore notifiche** (esportabile/condivisibile in JSON senza mai includere il testo dei messaggi) per capire perché una regola è scattata o meno.
+  - **Dimentica chat memorizzate** per cancellare in qualsiasi momento l'elenco locale dei nomi chat.
+- **Renderer privilegiato (Root / Shizuku / ADB)**:
+  - Rilevamento automatico di **Root** se presente.
+  - Supporto **Shizuku** (v12+) con opzione **Avvisa quando Shizuku si ferma** (anche dopo il riavvio del telefono).
+  - Supporto **ADB** con comando pronto da copiare (bash/PowerShell e `cmd.exe`) o inviare al PC.
+- **Diagnostica LED & Test**:
+  - **Test completo** con invio notifica di prova immediata o ritardata di 5 secondi (avvisa subito se bloccata da DND/guardie).
+  - **Copia diagnostica LED** (privacy-safe) per segnalazioni bug.
+  - **Riprova pulizia LED**: invia tre passaggi solo nero per spegnere eventuali LED rimasti accesi quando HiLight è spento.
+  - **Priorità sessione** (`-10` .. `+10`) per decidere se prevalere o cedere agli effetti di sistema.
+- **Controllo aggiornamenti integrato**: controlla direttamente le release pubblicate su `filcorti/hilight-custom` e apre la pagina di download, con link rapido a GitHub Actions CI.
 
-The published APK is an experimental release signed with HiLight Studio's permanent release
-certificate. v1.0.12 updates any release carrying that same certificate normally.
+---
 
-HiLight Studio needs privileged access to the Android lights service. The renderer must be restarted after every reboot.
+## Installazione e configurazione
 
-### Root
+### 1. Scarica l'APK
 
-If the phone is rooted, open HiLight Studio and turn it on. The app detects root automatically and
-uses it instead of Shizuku or ADB. Approve the one-time request from your root manager when it
-appears; no other setup is needed.
+Scarica l'ultimo APK dalla pagina **[GitHub Releases](https://github.com/filcorti/hilight-custom/releases)** (oppure controlla direttamente da **Impostazioni → Sistema → Verifica aggiornamenti** se hai già installato l'app).
 
-### Shizuku
-
-1. Install [Shizuku](https://shizuku.rikka.app/) v12 or newer.
-2. Start it using Wireless debugging.
-3. Open HiLight Studio, go to **Setup**, tap **Request access**, and approve the request.
-
-Restart Shizuku after each reboot, then reopen HiLight Studio. v1.0.9 checks the renderer identity
-before replaying the visible/current state. It may send a minimal disabled state to hold output dark
-while an old daemon is removed and rebound once; if ownership is still unresolved, the app fails
-closed.
-
-### ADB
-
-1. Enable **Developer options** and **USB debugging** on the phone.
-2. Install and open HiLight Studio once so it can create its state files.
-3. In **Setup → ADB**, copy the single combined command for your desktop shell. It enumerates only the exact HiLight
-   helper/Shizuku process identities, sends cooperative termination, waits up to 6.5 seconds for
-   confirmed exit, and only then starts a fresh helper with a per-process instance ID. Starting is
-   skipped if any old renderer survives. Contributors on macOS or Linux can run
-   `./scripts/start-helper.sh`, which applies the same fence.
-
-The helper runs in the background and redirects output to its log, so the combined command normally
-prints nothing. Startup can take roughly 2–3 seconds while the renderer completes synchronous
-black-only cleanup. Direct `AdbHelper` launches must pass a valid explicit `--instance` value; use the
-Setup command or script so that identity and the singleton lock are configured correctly.
-
-Check the helper log:
-
-```bash
-adb shell cat /data/local/tmp/hilight.log
-```
-
-A successful start reports `connected: 8 HiLight LEDs`. If that message does not appear after the
-startup cleanup window, confirm that you copied the command for the correct desktop shell.
-
-### Check renderer ownership or report a stuck LED
-
-Only one renderer can drive the array. After cleanup settles, HiLight should own zero sessions while
-it is off or dark, and exactly one only while it is visibly driving the LEDs. Under **Setup**, **Copy
-LED diagnostics** reports this as `session.open` without copying notification content, package names,
-accounts, device identifiers, or logcat.
-
-With no call, Gemini, or other stock Pixel effect active, the total framework session count can also
-be checked with:
+Puoi installarlo direttamente sul dispositivo oppure tramite ADB:
 
 ```bash
-adb shell dumpsys lights | grep -c "Session token="
+adb install -r app-release.apk
 ```
 
-Expect `0` after HiLight cleanup settles and `1` while HiLight is visibly driving. If ownership is
-wrong, copy and run the current command from **Setup → ADB** again.
+### 2. Configura il renderer privilegiato
 
-If a physical LED remains lit after an animation expires, turn HiLight off, wait for the automatic
-three-pass cleanup to finish, then use **Retry LED cleanup** under **Setup**. The retry sends only
-black states and does not flash colours. Copy LED diagnostics before restarting anything and attach
-it to the bug report with the Pixel model, Android build, transport, pattern, and reproduction count.
-The diagnostics can prove what Android accepted and which session closed; only observation of the
-phone can prove whether the LED itself switched off. See the
-[affected-device validation protocol](docs/specs/2026-08-27-stuck-led-1-0-9.md#affected-device-release-gate).
+HiLight richiede accesso privilegiato al servizio luci di Android. Dopo ogni riavvio del telefono il renderer va riavviato:
 
-After setup, grant **Notification access** for notification rules and **Usage access** for
-foreground-app rules. Privacy activity rules observe Android's active microphone or camera state in
-the privileged renderer and do not need either permission. Turn on **Live**, then choose a look in
-**Style**. A new installation starts with its always-on style set to **Off**.
+- **Root**: se il Pixel ha il root, apri l'app, attiva HiLight e approva la richiesta del tuo gestore root (Magisk / KernelSU). Nessun altro passaggio richiesto.
+- **Shizuku** (senza PC):
+  1. Installa [Shizuku](https://shizuku.rikka.app/) v12 o successivo e avvialo tramite *Debug wireless*.
+  2. In HiLight vai su **Impostazioni → Sistema → Renderer Privilegiato**, tocca **Richiedi accesso** e approva.
+  3. (Opzionale) Attiva **Avvisa quando Shizuku si ferma** per ricevere un promemoria dopo i riavvii.
+- **ADB** (da computer):
+  1. Collega il Pixel con *Debug USB* attivo.
+  2. Copia il comando da **Impostazioni → Sistema → Renderer Privilegiato → ADB** ed eseguilo da terminale (usa **Copia per cmd.exe** sul Prompt di Windows).
 
-## Safety limits
+### 3. Concedi i permessi opzionali
 
-The renderer enforces these limits even if app state is edited:
+In **Impostazioni → Sistema → Permessi di Accesso**:
+- **Notifiche**: necessario per regole notifiche, contatti, parole chiave, DND, chiamate e Breathe Reminder.
+- **Uso App**: necessario solo per le regole *Mentre aperta*.
 
-- Ambient effects stop after 30 seconds by default and can be raised to 5 minutes. The renderer also
-  enforces that five-minute ceiling, so a modified bridge document cannot bypass it.
-- Notification effects are limited to 1 minute.
-- Privacy activity rules run only while the microphone or camera remains active. Their default rhythm
-  is 10 seconds on, 10 seconds off, with a 1-minute maximum per continuous use.
-- Sustained brightness tapers after 10 seconds of continuous light.
-- The array can be active for at most half of any 10-minute window.
-- Battery Saver, low-battery, quiet-hours, screen-state, and Do Not Disturb rules can pause output.
+---
 
-Long, continuous use of the HiLight LEDs has not been tested. If you build the project yourself, you can change the timing and safety values in your copy. Custom builds are your responsibility.
+## Limiti di sicurezza hardware
 
-See [Technical details](docs/TECHNICAL.md) for the renderer architecture, hardware findings, device verification, and known limits.
+Il renderer applica comunque questi limiti di protezione a basso livello:
+
+- Effetti continui limitati a 30 secondi di default (massimo 5 minuti).
+- Effetti di notifica limitati a 1 minuto.
+- Riduzione automatica della luminosità dopo 10 secondi di luce continua.
+- Duty cycle massimo del 50% su qualsiasi finestra mobile di 10 minuti (oltre il limite i LED entrano in pausa di sicurezza).
+- Risparmio energetico, batteria scarica, Ore di silenzio, Pocket Guard, stato schermo e DND possono mettere in pausa l'output.
+
+> L'uso continuo prolungato dei LED HiLight non è stato testato a lungo termine dal produttore. L'uso di build personalizzate è sotto la responsabilità dell'utente.
+
+---
 
 ## Privacy
 
-HiLight Studio has no analytics, account system, or telemetry. It uses the internet only when you
-tap **Check for updates** under Setup, which fetches public release information from GitHub. No app
-rules, notification data, or settings are sent. App rules and presets stay on the device.
-Notification and usage access are optional and are used locally for the rules you enable. Privacy
-activity rules observe only whether Android reports the microphone or camera as active; HiLight never
-reads or records audio, video, or their contents.
+- **Nessuna telemetria, nessun account, nessuna pubblicità.**
+- L'accesso a Internet è usato **solo** quando tocchi **Verifica aggiornamenti** (interroga l'API pubblica di GitHub per `filcorti/hilight-custom`).
+- Tutte le regole, le impostazioni e la lista delle chat viste restano **esclusivamente sul dispositivo** e possono essere cancellate in qualsiasi momento.
+- Il testo dei messaggi non viene mai salvato, mai scritto nei log e mai incluso nell'Ispettore notifiche o nella Diagnostica LED.
+- **Copia diagnostica LED** esporta solo metadati tecnici (versione app/Android, trasporto, stato sessione/cleanup) escludendo notifiche, pacchetti, account, seriale, Android ID e logcat.
 
-**Copy LED diagnostics** is local and allowlisted. It includes app/device build labels, renderer
-identity, transport, session lifecycle, cleanup outcome, and state revisions; it excludes notification
-content, package names, accounts, device serial, Android ID, and logcat.
+---
 
-Per-contact rules read the sender's name from the notification itself, so they need no contacts permission — picking a contact by hand uses the system picker, which hands over only the row you tap. HiLight remembers the names of chats it has seen so the picker needs no typing; that list is stored on the device, is capped, and can be cleared at any time with **Forget remembered chats** under Setup. Message text is never stored, never logged, and never included in anything the notification inspector copies or shares.
+## Compilazione da sorgente
 
-## Build from source
-
-Requirements:
-
-- JDK 21
-- Android SDK platform 37.0
-- Android Studio or a command-line Android SDK installation
+Requisiti:
+- **JDK 21** (o toolchain configurata da Gradle)
+- **Android SDK Platform 37.0**
 
 ```bash
-git clone https://github.com/DhananjayBhosale/hilight-studio.git
-cd hilight-studio
-./gradlew :app:testDebugUnitTest :app:build :app:lint
+git clone https://github.com/filcorti/hilight-custom.git
+cd hilight-custom
+./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
 ```
 
-Build an installable developer APK with:
+Per compilare la release ottimizzata con R8:
 
 ```bash
-./gradlew :app:assembleDebug
+./gradlew :app:assembleRelease
 ```
 
-The APK is written under `app/build/outputs/apk/debug/`. You may fork the repository, change the source, and build your own version under the terms of the MIT License.
+---
 
-I use AI tools like Codex, Claude Code, Cursor, and Antigravity to build HiLight Studio.
-
-## Contributing
-
-Issues and pull requests are welcome. Hardware reports should include the Pixel model, Android build,
-renderer transport, exact steps, reproduction count, and the output of **Copy LED diagnostics** when
-available. Do not include notification contents or other personal data.
-
-Read [Contributing](CONTRIBUTING.md) before opening a pull request. Security issues must follow the private process in [Security policy](SECURITY.md).
-
-## Project documents
+## Documentazione e Crediti
 
 - [Changelog](CHANGELOG.md)
-- [Technical details](docs/TECHNICAL.md)
-- [Release process](docs/RELEASING.md)
-- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Dettagli tecnici del renderer](docs/TECHNICAL.md)
+- Basato sul progetto open source **[HiLight Studio](https://github.com/DhananjayBhosale/hilight-studio)** di Dhananjay Bhosale.
 
-## License
+## Licenza
 
-[MIT](LICENSE). You may use, modify, redistribute, and sell the project. Redistributed copies must retain the license notice.
+Distribuito con licenza **[MIT](LICENSE)**.

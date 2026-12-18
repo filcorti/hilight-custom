@@ -1,6 +1,32 @@
 # Changelog
 
-All notable changes to HiLight Studio are documented here.
+All notable changes to HiLight Custom / HiLight Studio are documented here.
+
+## [1.1.3] - 2026-12-18
+
+- Replaced cramped `SegmentedSelector` pattern rows in the App Rule editor (6 patterns) and Incoming Call signal settings (5 patterns) with a Material 3 `FlowRow` `ChipSelector` so labels never wrap mid-word.
+- Hardened `SegmentedSelector` with single-line ellipsis handling.
+
+## [1.1.2] - 2026-12-17
+
+- Fixed `PocketGuardChecker` sensor latch race and main-thread deadlock; added non-blocking `isInPocketAsync` and unit tests.
+- Wired the configured incoming-call pattern (`callPattern`) into `NotificationTrigger` and allowed the DND Battery Gauge to show even when Respect DND is enabled.
+- Unified duplicate `keyword` / `keywordFilter` fields with automatic legacy JSON migration, included filters in `AppRule.id` so multi-keyword rules for the same app do not overwrite each other, and displayed a keyword badge on rule cards.
+- Made Breathe Reminder thread-safe (`ConcurrentHashMap.newKeySet()`), scoped it strictly to notifications matching an enabled rule, and re-checked DND and Pocket Guard on every pulse.
+- Unified duplicate *Silenzioso programmato* into Quiet Hours with automatic preference migration and upgraded all Quiet Hours time buttons to Material 3 `TimePicker`.
+- Removed unused exact alarm permissions (`USE_EXACT_ALARM`, `SCHEDULE_EXACT_ALARM`) and dead `Trigger.SCHEDULED`; preferred `release` signingConfig when configured with `shared` fallback.
+- Paused `ForegroundWatcher` `UsageStatsManager` polling while the screen is off and replaced `SetupScreen`'s 1.5s polling loop with `Lifecycle.Event.ON_RESUME`.
+- Eliminated duplicate pattern math by delegating `Preview.kt` directly to `com.hilight.core.Renderer` with JSON caching.
+- Unified `DeviceSignalsSection` to `PixelCard`, converted `AppRulesScreen` to a virtualized `LazyColumn` with `animateItem()`, preserved independent scroll state per tab, and modernized notification permission requests to `ActivityResultContracts`.
+- Extracted all custom UI strings into XML resources (`EN`, `IT`, `JA`), added complete Italian localization under `res/values-it/`, and declared `it` in `locales_config.xml`.
+
+## [1.1.1] - 2026-11-25
+
+- Material 3 Expressive restyling, performance optimizations, and residual cleanup.
+
+## [1.1.0] - 2026-11-25
+
+- Moved 4-range battery gauge indicator to Do Not Disturb (DND) activation (`<25%` 2 red, `25-49%` 4 orange, `50-74%` 6 cyan, `75-100%` 8 green LEDs).
 
 ## [1.0.13-experimental] - 2026-09-12
 
